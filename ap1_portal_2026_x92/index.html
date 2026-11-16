@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>AP1 Prüfungstrainer - Fachinformatiker</title>
-    <link rel="stylesheet" href="style.css?v=170">
+    <link rel="stylesheet" href="style.css?v=172">
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -156,6 +156,15 @@
                         </span>
                         <i class="fa-solid fa-arrow-up-right-from-square mini-tile-arrow"></i>
                     </a>
+
+                    <!-- Kachel 2: Prüfungsblatt checkAuthority -->
+                    <div class="special-mini-tile tile-pruefungsblatt" onclick="filterQuestions('pruefungsblatt');" title="IHK-Prüfungsblatt: 2D-Arrays & checkAuthority (6 Punkte)" style="background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%); border-left: 3px solid #a855f7; cursor: pointer;">
+                        <span class="mini-tile-content">
+                            <i class="fa-solid fa-file-lines" style="color: #9333ea;"></i>
+                            <span style="font-weight: 700; color: #581c87;">📄 Prüfungsblatt: checkAuthority ➔</span>
+                        </span>
+                        <i class="fa-solid fa-arrow-right mini-tile-arrow" style="color: #9333ea;"></i>
+                    </div>
 
                     <!-- Kachel: Coding & Pseudocode (Einheitlicher Bereich) -->
                     <div class="special-mini-tile tile-pseudocode" onclick="document.getElementById('pseudocode-filter-btn').click();" title="Coding & Pseudocode: Algorithmen, Schreibtischtests & Programmablauf" style="background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%); border-left: 3px solid #6366f1; cursor: pointer;">
@@ -372,12 +381,12 @@
                         </button>
 
                         <!-- 53 Originalprüfungen Button -->
-                        <button class="filter-btn" onclick="openAp2BridgeModal('files')" style="border: 1px solid #f59e0b; background: #fffbeb; color: #92400e; font-weight: 600;">
+                        <button class="filter-btn" data-theme="bawue-fiae" onclick="openAp2BridgeModal('files')" style="border: 1px solid #f59e0b; background: #fffbeb; color: #92400e; font-weight: 600;">
                             <i class="fa-solid fa-folder-open" style="color: #f59e0b;"></i> 📁 53 BaWü Originalprüfungen (PC-Dateien)
                         </button>
 
                         <!-- FIAE Aufwands- & Projektkalkulation -->
-                        <button class="filter-btn" onclick="openAp2BridgeModal('pb2')" style="border: 1px solid #6366f1; background: #ffffff; color: #4338ca;">
+                        <button class="filter-btn" data-theme="pb2-fiae-software" onclick="openAp2BridgeModal('pb2')" style="border: 1px solid #6366f1; background: #ffffff; color: #4338ca;">
                             <i class="fa-solid fa-calculator" style="color: #6366f1;"></i> 🧮 FIAE Aufwands- &amp; Projektkalkulation (FP, Amortisation)
                         </button>
 
@@ -2515,13 +2524,13 @@ ORDER BY gesamtumsatz DESC;</pre>
     </div>
 
 
-    <script src="diagrams.js?v=170"></script>
-    <script src="exam_data.js?v=170"></script>
-    <script src="questions.js?v=170"></script>
-    <script src="generator.js?v=170"></script>
-    <script src="ap2_bridge.js?v=170"></script>
-    <script src="exam_attachments.js?v=170"></script>
-    <script src="app.js?v=170"></script>
+    <script src="diagrams.js?v=172"></script>
+    <script src="exam_data.js?v=172"></script>
+    <script src="questions.js?v=172"></script>
+    <script src="generator.js?v=172"></script>
+    <script src="ap2_bridge.js?v=172"></script>
+    <script src="exam_attachments.js?v=172"></script>
+    <script src="app.js?v=172"></script>
 
     <!-- PIN Sicherheits-Gatekeeper -->
     <script>

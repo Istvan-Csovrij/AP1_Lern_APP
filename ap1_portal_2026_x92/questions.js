@@ -17801,7 +17801,7 @@ Hinweis: Das letzte Element (Index 5, Wert 3) wird nicht mehr verarbeitet, da di
 - Klare Spalten für jede Variable (i, Array-Wert, zaehler, summe).
 - Prüfen der Bedingungen in separaten Schritten.
 - Erkennen von vorzeitigen Abbrüchen (break / ABBRUCH).`
-    }
+    },
 
 
     // ==========================================================================
@@ -18432,7 +18432,7 @@ Ein JWT besteht aus drei Teilen, getrennt durch Punkte: [Header].[Payload].[Sign
 2. Payload: Enthält Claims (Benutzer-ID, Rollen, Ablaufzeit 'exp').
    WICHTIG: Der Payload ist NUR Base64Url-kodiert, NICHT verschlüsselt! Jeder Empfänger kann ihn mit einem einfachen Decoder im Klartext lesen. Vertrauliche Daten (wie Passwörter oder PINs) dürfen dort niemals enthalten sein!
 3. Signature: Wird mit einem geheimen Schlüssel serverseitig berechnet: HMACSHA256(base64Url(Header) + '.' + base64Url(Payload), secret). Schützt vor Manipulation (Integrität).`
-    }
+    },
 
 
     // --- Zusätzliche FIAE-Aufgaben für Software-Testing, Diagramme & BaWü Originale ---
@@ -18703,5 +18703,1463 @@ Ergebnis:
 2. Abzug des Barzahlungs-Skontos (2 % auf den Zwischenbetrag):
    8.500 € × (1 - 0,02) = 8.500 € × 0,98 = 8.330,00 €
 (Hinweis: Additive Verrechnung 15 % + 2 % = 17 % würde 8.300 € ergeben; im kaufmännischen IHK-Standard wird Skonto auf den rabattierten Rechnungsbetrag gewährt, also 8.330,00 €).`
+    },
+
+    {
+        id: 829,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "pb2-fiae-software",
+        topic: "PB 2: UML-Klassendiagramm Entwurf (Vererbung, Assoziation, Multiplizitäten)",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 10,
+        question: `📱 **IHK Abschlussprüfung Teil 2 (PB 2) – UML-Klassendiagramm Entwurf (10 Punkte)**
+
+Für ein Logistikunternehmen soll das Subsystem zur Frachtverwaltung objektorientiert modelliert werden:
+1. Eine abstrakte Basisklasse 'Fracht' mit den Attributen 'frachtId: String' (privat), 'gewichtKg: Double' (geschützt) und der abstrakten Methode 'berechneTransportkosten(): Double'.
+2. Zwei Unterklassen von 'Fracht':
+   - 'Stueckgut' mit dem privaten Attribut 'anzahlPakete: Integer'.
+   - 'Gefahrgut' mit dem privaten Attribut 'gefahrgutKlasse: String' und der Methode 'getSicherheitsbestimmungen(): String'.
+3. Eine Klasse 'LKW' mit dem privaten Attribut 'kennzeichen: String' und der Methode 'beladen(fracht: Fracht): Boolean'.
+4. Ein LKW kann 0 bis viele (0..*) Frachtstücke transportieren. Ein Frachtstück ist zu einem Zeitpunkt genau einem (0..1) LKW zugeordnet (gerichtete Assoziation).
+5. Ein Interface 'ITrackable' mit der Methode 'getGpsPosition(): String'. Die Klasse 'LKW' implementiert dieses Interface.
+
+**Aufgabe:**
+Beschreiben Sie den vollständigen Entwurf des Klassendiagramms:
+a) Notieren Sie für jede Klasse/Interface Attribute (mit Sichtbarkeit '+', '-', '#'), Methoden und Datentypen.
+b) Nennen und begründen Sie die Beziehungen (Generalisierung, Realisierung/Interface, Assoziation) inklusive Multiplizitäten.`,
+        solution: `Musterlösung:
+
+a) Klassen & Interface:
+1. <<interface>> ITrackable: + getGpsPosition(): String
+2. abstract class Fracht:
+   - frachtId: String
+   # gewichtKg: Double
+   + abstract berechneTransportkosten(): Double
+3. class Stueckgut extends Fracht:
+   - anzahlPakete: Integer
+   + berechneTransportkosten(): Double
+4. class Gefahrgut extends Fracht:
+   - gefahrgutKlasse: String
+   + getSicherheitsbestimmungen(): String
+   + berechneTransportkosten(): Double
+5. class LKW implements ITrackable:
+   - kennzeichen: String
+   + beladen(fracht: Fracht): Boolean
+   + getGpsPosition(): String
+
+b) Beziehungen & Multiplizitäten:
+- Generalisierung: Stueckgut und Gefahrgut erben von Fracht (Pfeil mit weißer geschlossener Spitze auf Fracht).
+- Realisierung: LKW implementiert ITrackable (gestrichelte Linie mit weißer Dreiecksspitze).
+- Assoziation (gerichtet): LKW [0..1] -----> [0..*] Fracht (Ein LKW transportiert 0..* Frachten; Fracht ist auf 0..1 LKW).`,
+        explanation: "Klassendiagramme: Sichtbarkeiten (-) private, (+) public, (#) protected. Abstrakte Klassen kursiv oder <<abstract>>."
+    },
+
+    {
+        id: 830,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "pb2-fiae-software",
+        topic: "PB 2: Entwurfsmuster Observer Pattern & Loose Coupling",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 8,
+        question: `📱 **IHK Abschlussprüfung Teil 2 (PB 2) – Entwurfsmuster Observer Pattern (8 Punkte)**
+
+In einer Wetterstations-Software werden Messwerte erfasst. Mehrere unabhängige Module (Smartphone-App, LED-Display, Datenlogger) müssen bei jeder Messwertänderung in Echtzeit aktualisiert werden.
+
+**Aufgaben:**
+1. Welches Entwurfsmuster der Gang of Four (GoF) eignet sich optimal?
+2. Erläutern Sie das Funktionsprinzip anhand der Begriffe 'Subject / Observable' und 'Observer'.
+3. Nennen Sie zwei wesentliche softwarearchitektonische Vorteile (Lose Kopplung, SOLID).`,
+        solution: `Musterlösung:
+1. Entwurfsmuster: Observer Pattern (Beobachter-Muster / Publish-Subscribe).
+2. Funktionsprinzip:
+   - Subject (Datenquelle): Verwaltet den Zustand und eine Liste registrierter Beobachter. Stellt Methoden bereit: attach(observer), detach(observer) und notifyObservers().
+   - Observer: Definieren eine Schnittstelle mit update(daten).
+   - Bei Datenänderung ruft notifyObservers() die update()-Methode aller Beobachter auf.
+3. Vorteile: Lose Kopplung (Subject kennt nur das Interface) & Open/Closed Principle (neue Beobachter ohne Code-Änderung im Subject hinzufügbar).`,
+        explanation: "Grundlage für ereignisgesteuerte Architekturen, GUI-Listener und State-Management."
+    },
+
+    {
+        id: 831,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "pb2-fiae-software",
+        topic: "PB 2: Datenbank-Normalisierung (1. bis 3. Normalform)",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 12,
+        question: `📱 **IHK Abschlussprüfung Teil 2 (PB 2) – Datenbank-Normalisierung (12 Punkte)**
+
+Gegeben ist die unnormalisierte Tabelle:
+Ticketverwaltung (TicketNr, KundeName, KundeAdresse, GeraeteSeriennr, ProblemBeschreibung, TechnikerId, TechnikerName, TechnikerStundensatz)
+
+**Aufgaben:**
+1. Überführen Sie die Tabelle schrittweise in 1. NF, 2. NF und 3. NF.
+2. Geben Sie für jede Normalform Regel und resultierendes Relationenschema an (PK unterstrichen, FK markiert).
+3. Welche drei Anomalien (Einfüge-, Änderungs-, Löschanomalie) werden verhindert?`,
+        solution: `Musterlösung:
+1. NF: Atomare Attribute (KundeAdresse aufgeteilt in Strasse, Hausnr, PLZ, Ort).
+2. NF: Voll funktionale Abhängigkeit (da TicketNr Einzelschlüssel ist, bereits in 2. NF).
+3. NF: Keine transitiven Abhängigkeiten (TicketNr -> KundeId -> KundeName; TicketNr -> TechnikerId -> Stundensatz; PLZ -> Ort).
+Ergebnis in 3. NF:
+- Kunde (KundeId [PK], KundeName, Strasse, Hausnr, PLZ [FK])
+- Ort (PLZ [PK], OrtName)
+- Techniker (TechnikerId [PK], TechnikerName, TechnikerStundensatz)
+- Ticket (TicketNr [PK], KundeId [FK], GeraeteSeriennr, ProblemBeschreibung, TechnikerId [FK])
+Anomalien: Verhindert Einfüge-, Änderungs- (Update-) und Löschanomalien.`,
+        explanation: "Normalisierung bis zur 3. NF ist fester Bestandteil jeder IHK-Abschlussprüfung FIAE."
+    },
+
+    {
+        id: 832,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "pb2-fiae-software",
+        topic: "PB 2: Scrum Framework (Rollen, Artefakte, Events & INVEST)",
+        difficulty: "standard",
+        isHard: false,
+        type: "open-text",
+        points: 8,
+        question: `📱 **IHK Abschlussprüfung Teil 2 (PB 2) – Agiles Projektmanagement: Scrum (8 Punkte)**
+
+Ihr Entwicklerteam arbeitet nach dem Scrum Guide.
+
+**Aufgaben:**
+1. Ordnen Sie den Rollen Product Owner, Scrum Master und Developers je zwei Hauptverantwortlichkeiten zu.
+2. Erläutern Sie den Unterschied zwischen Sprint Review und Sprint Retrospektive.
+3. Was bedeuten Definition of Ready (DoR) und Definition of Done (DoD)?`,
+        solution: `Musterlösung:
+1. Rollen:
+- Product Owner: Wertmaximierung des Produkts, Pflege & Priorisierung des Product Backlogs.
+- Scrum Master: Fördert Scrum-Praktiken (Servant Leader), beseitigt Hindernisse (Impediments).
+- Developers: Schätzen Aufwände, erstellen das fertige Product Increment.
+2. Review vs. Retro:
+- Sprint Review: Fokus auf das PRODUKT (Was wurde gebaut? Vorstellung vor Stakeholdern).
+- Sprint Retrospektive: Fokus auf das TEAM und den PROZESS (Wie haben wir gearbeitet? Verbesserungsmaßnahmen).
+3. DoR vs. DoD:
+- DoR: Kriterien, damit eine User Story ins Sprint Backlog aufgenommen werden darf.
+- DoD: Verbindliche Qualitätskriterien für die Fertigstellung eines Inkrements (z. B. Unit-Tests grün, Code-Review).`,
+        explanation: "Review = Produkt / Was; Retrospektive = Prozess / Wie."
+    },
+
+    {
+        id: 833,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "pb2-fiae-software",
+        topic: "PB 2: Wirtschaftlichkeitsrechnung (Amortisationsdauer & ROI)",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 10,
+        question: `📱 **IHK Abschlussprüfung Teil 2 (PB 2) – Wirtschaftlichkeitsrechnung (10 Punkte)**
+
+Investition in eine automatisierte CI/CD-Pipeline: 48.000,00 € einmalig; laufende Cloud-Kosten 6.000,00 € / Jahr.
+Bisher manueller Aufwand: 3 Entwickler à 8 Stunden pro Release bei 50 Releases/Jahr; kalkulatorischer Stundensatz 75,00 €/h.
+
+**Aufgaben:**
+1. Berechnen Sie die bisherigen jährlichen Kosten der manuellen Releases.
+2. Berechnen Sie die jährliche Netto-Kostenersparnis.
+3. Berechnen Sie die statische Amortisationsdauer in Monaten.
+4. Berechnen Sie den Return on Investment (ROI) über 3 Jahre Nutzungsdauer.`,
+        solution: `Musterlösung:
+1. Bisherige Kosten: 3 MA × 8 h = 24 h/Release × 75 €/h = 1.800 €/Release. Bei 50 Releases: 50 × 1.800 € = 90.000,00 €/Jahr.
+2. Netto-Ersparnis: 90.000 € - 6.000 € Betriebskosten = 84.000,00 €/Jahr.
+3. Amortisationsdauer: 48.000 € / 84.000 €/Jahr = 0,5714 Jahre ≈ 6,86 Monate (ca. 6 Monate und 26 Tage).
+4. ROI über 3 Jahre:
+   Gesamteinsparung 3 Jahre = 3 × 84.000 € = 252.000 €.
+   Nettogewinn = 252.000 € - 48.000 € = 204.000 €.
+   ROI = (204.000 € / 48.000 €) × 100 % = 425 %.`,
+        explanation: "Amortisationszeit = Anschaffungskosten / jährliche Netto-Ersparnis."
+    },
+
+    {
+        id: 834,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "fiae-diagrams",
+        topic: "PB 2: UML-Use-Case-Diagramm (<<include>> vs <<extend>>)",
+        difficulty: "standard",
+        isHard: false,
+        type: "open-text",
+        points: 8,
+        question: `📱 **IHK Abschlussprüfung Teil 2 (PB 2) – UML-Use-Case-Diagramm (8 Punkte)**
+
+In Anwendungsfalldiagrammen werden Beziehungen zwischen Use Cases oft mit <<include>> oder <<extend>> modelliert.
+
+**Aufgaben:**
+1. Erläutern Sie den Unterschied zwischen <<include>> und <<extend>>.
+2. In welche Richtung zeigen die Pfeile bei beiden Beziehungstypen?
+3. Nennen Sie für jeden Typ ein Praxisbeispiel aus einem Online-Shop.
+4. Was ist ein Erweiterungspunkt (Extension Point)?`,
+        solution: `Musterlösung:
+1. Unterschied: <<include>> ist zwingender Bestandteil (wird immer mit ausgeführt). <<extend>> ist eine optionale Erweiterung (wird nur unter Bedingungen ausgeführt).
+2. Pfeilrichtung:
+   - <<include>>: Vom Basis-Use-Case ZUM inkludierten Use Case (Basis --> Inkludiert).
+   - <<extend>>: Vom erweiternden Use Case ZURÜCK zum Basis-Use-Case (Erweiterung --> Basis).
+3. Beispiele:
+   - <<include>>: 'Bestellung aufgeben' inkludiert zwingend 'Zahlungsmittel autorisieren'.
+   - <<extend>>: 'Gutscheincode eingeben' erweitert optional 'Bestellung aufgeben'.
+4. Extension Point: Die definierte Stelle im Basis-Use-Case, an der die optionale Erweiterung eingehängt wird.`,
+        explanation: "Pfeilrichtung merken: Bei <<extend>> zeigt der Pfeil immer zum Basis-Fall zurück!"
+    },
+
+    {
+        id: 835,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "fiae-diagrams",
+        topic: "PB 2: UML-Sequenzdiagramm (Interaktionsrahmen & Nachrichtenarten)",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 8,
+        question: `📱 **IHK Abschlussprüfung Teil 2 (PB 2) – UML-Sequenzdiagramm (8 Punkte)**
+
+In einem Sequenzdiagramm wird die zeitliche Interaktion von Objekten bei einem Benutzer-Login modelliert.
+
+**Aufgaben:**
+1. Erläutern Sie die Interaktionsrahmen 'alt', 'opt' und 'loop'.
+2. Worin besteht der Unterschied zwischen einer synchronen (gefüllte Pfeilspitze) und einer asynchronen Nachricht (offene Pfeilspitze)?
+3. Wie wird eine Antwortnachricht (Return) grafisch dargestellt?`,
+        solution: `Musterlösung:
+1. Interaktionsrahmen:
+   - 'alt': Verzweigung (if-else mit mindestens zwei getrennten Operanden).
+   - 'opt': Bedingter Einzelschritt (einfaches if ohne else).
+   - 'loop': Schleife (wiederholte Ausführung solange Bedingung wahr ist).
+2. Synchron vs. Asynchron:
+   - Synchron: Sender blockiert und wartet auf die Antwort des Empfängers.
+   - Asynchron: Sender arbeitet sofort weiter, ohne auf eine unmittelbare Antwort zu warten (z. B. Message Queue).
+3. Return-Nachricht: Gestrichelte Linie mit offener Pfeilspitze.`,
+        explanation: "Sequenzdiagramme zeigen den zeitlichen Nachrichtenfluss zwischen Lebenslinien."
+    },
+
+    {
+        id: 836,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "pb2-fiae-software",
+        topic: "PB 2: Lastenheft vs. Pflichtenheft & ISO/IEC 25010 Qualitätskriterien",
+        difficulty: "standard",
+        isHard: false,
+        type: "open-text",
+        points: 8,
+        question: `📱 **IHK Abschlussprüfung Teil 2 (PB 2) – Anforderungsmanagement (8 Punkte)**
+
+Zu Beginn eines Softwareprojekts werden Anforderungen strukturiert erfasst.
+
+**Aufgaben:**
+1. Erläutern Sie den fundamentalen Unterschied zwischen Lastenheft und Pflichtenheft anhand der Fragen Wer?, Was? und Wie?.
+2. Nennen Sie vier Qualitätskriterien nach ISO/IEC 25010 mit konkretem Beispiel.`,
+        solution: `Musterlösung:
+1. Unterschied:
+   - Lastenheft: Vom Auftraggeber erstellt. Beschreibt WAS und WOFÜR das System leisten soll (Gesamtheit der Forderungen).
+   - Pflichtenheft: Vom Auftragnehmer erstellt. Beschreibt WIE und WOMIT die Anforderungen technisch umgesetzt werden (Realisierungskonzept).
+2. Vier ISO/IEC 25010 Kriterien:
+   - Funktionale Eignung (z. B. korrekte Steuerberechnung)
+   - Leistungseffizienz / Performance (z. B. Antwortzeit unter 200 ms)
+   - Benutzbarkeit / Usability (z. B. Barrierefreiheit, intuitive Menüführung)
+   - Zuverlässigkeit / Reliability (z. B. 99,9 % Verfügbarkeit / MTBF > 5000 h).`,
+        explanation: "Lastenheft = WAS (Kunde), Pflichtenheft = WIE (Entwickler)."
+    },
+
+    {
+        id: 837,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "pb2-fiae-software",
+        topic: "PB 2: Entwurfsmuster Factory Method & Abstract Factory",
+        difficulty: "hard",
+        isHard: true,
+        type: "standard",
+        points: 4,
+        question: "Ein Softwaresystem soll UI-Komponenten (Buttons, Textfelder) sowohl für Dark-Mode als auch Light-Mode erzeugen. Welches Entwurfsmuster der Gang of Four (GoF) dient dazu, ganze Familien voneinander abhängiger Objekte zu erzeugen, ohne ihre konkreten Klassen anzugeben?",
+        options: [
+                    "Abstract Factory Pattern (Abstrakte Fabrik)",
+                    "Singleton Pattern (Einzelstück)",
+                    "Adapter Pattern (Anpasser)",
+                    "Decorator Pattern (Verzierer)"
+        ],
+        answer: 0,
+        explanation: "Abstract Factory kapselt eine Gruppe individueller Fabriken, die einen gemeinsamen Zweck haben, ohne ihre konkreten Klassen zu spezifizieren."
+    },
+
+    {
+        id: 838,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "pb2-fiae-software",
+        topic: "PB 2: Softwarearchitektur (Microservices vs. Monolith)",
+        difficulty: "standard",
+        isHard: false,
+        type: "standard",
+        points: 4,
+        question: "Welche Aussage beschreibt einen wesentlichen Vorteil einer Microservices-Architektur gegenüber einem Monolithen?",
+        options: [
+                    "Microservices können unabhängig voneinander in unterschiedlichen Programmiersprachen entwickelt, skaliert und deployed werden.",
+                    "Microservices haben keinen Netzwerk-Overhead und benötigen keine APIs zur Kommunikation.",
+                    "In Microservices-Architekturen sind verteilte ACID-Transaktionen einfacher zu garantieren als im Monolithen.",
+                    "Microservices teilen sich grundsätzlich immer eine einzige zentrale relationale SQL-Datenbank."
+        ],
+        answer: 0,
+        explanation: "Hauptvorteil: Unabhängige Skalierbarkeit und Deployment-Zyklen einzelner Fachdienste."
+    },
+
+    {
+        id: 839,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "pb2-fiae-software",
+        topic: "PB 2: RESTful API HTTP Status Codes",
+        difficulty: "standard",
+        isHard: false,
+        type: "standard",
+        points: 4,
+        question: "Über eine RESTful API wird ein neuer Kunde per POST-Anfrage erfolgreich in der Datenbank angelegt. Welcher HTTP-Statuscode muss gemäß RFC 9110 normgerecht zurückgegeben werden?",
+        options: [
+                    "201 Created",
+                    "200 OK",
+                    "204 No Content",
+                    "202 Accepted"
+        ],
+        answer: 0,
+        explanation: "201 Created zeigt an, dass eine neue Ressource erfolgreich auf dem Server erstellt wurde."
+    },
+
+    {
+        id: 840,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "fiae-diagrams",
+        topic: "PB 2: UML-Klassendiagramm Aggregation vs. Komposition",
+        difficulty: "standard",
+        isHard: false,
+        type: "standard",
+        points: 4,
+        question: "In einem UML-Klassendiagramm wird eine Komposition durch eine ausgefüllte (schwarze) Raute dargestellt. Welche Semantik hat die Komposition im Vergleich zur Aggregation (weiße Raute)?",
+        options: [
+                    "Existenzabhängigkeit: Das Teil-Objekt kann ohne das Ganze nicht existieren; wird das Ganze gelöscht, werden auch seine Teile zerstört.",
+                    "Mehrfachvererbung: Die Teile erben alle Methoden und privaten Attribute des Ganzen.",
+                    "Referenzlose Kopie: Die Daten werden ausschließlich im Stack-Speicher abgelegt.",
+                    "Lose Kopplung: Die Teile können beliebig vielen Ganzen gleichzeitig zugeordnet sein."
+        ],
+        answer: 0,
+        explanation: "Komposition = strenge Bindung mit Existenzabhängigkeit (Haus und Zimmer)."
+    },
+
+    {
+        id: 841,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "pb2-fiae-software",
+        topic: "PB 2: User Stories nach dem INVEST-Prinzip",
+        difficulty: "standard",
+        isHard: false,
+        type: "standard",
+        points: 4,
+        question: "User Stories im agilen Software-Engineering sollen den INVEST-Kriterien genügen. Wofür steht der Buchstabe 'N' in INVEST?",
+        options: [
+                    "Negotiable (Verhandelbar – Details werden zwischen Product Owner und Team abgestimmt)",
+                    "Necessary (Notwendig – zwingend gesetzlich vorgeschrieben)",
+                    "Normalized (Normalisiert – frei von Redundanzen)",
+                    "Non-blocking (Nicht-blockierend – enthält keine Abhängigkeiten)"
+        ],
+        answer: 0,
+        explanation: "INVEST: Independent, Negotiable, Valuable, Estimable, Small, Testable."
+    },
+
+    {
+        id: 842,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "pb2-fiae-software",
+        topic: "PB 2: Aufwandsschätzung (Function-Point-Verfahren)",
+        difficulty: "hard",
+        isHard: true,
+        type: "standard",
+        points: 4,
+        question: "Welche fünf Funktionstypen werden beim Function-Point-Verfahren zur Ermittlung der unbewerteten Function Points klassifiziert?",
+        options: [
+                    "Interne Datenbestände (ILF), Externe Schnittstellendateien (EIF), Eingaben (EI), Ausgaben (EO), Abfragen (EQ)",
+                    "Klassen, Schnittstellen, Tabellen, Views, Trigger",
+                    "Frontend, Backend, Datenbank, Cache, Message Queue",
+                    "SLOC, Kommentarzeilen, Kompilierzeit, Testabdeckung, Fehlerquote"
+        ],
+        answer: 0,
+        explanation: "Function Points bewerten Software nach Datenfunktionen (ILF, EIF) und Transaktionsfunktionen (EI, EO, EQ)."
+    },
+
+    {
+        id: 843,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "pb2-fiae-software",
+        topic: "PB 2: Datenbank-Performance & Indexierung (B-Tree)",
+        difficulty: "hard",
+        isHard: true,
+        type: "standard",
+        points: 4,
+        question: "Warum wird bei relationalen SQL-Datenbanken standardmäßig ein B-Tree anstelle eines Hash-Index für Primär- und Fremdschlüsselspalten verwendet?",
+        options: [
+                    "Weil B-Trees neben Gleichheitsabfragen auch Bereichsabfragen (BETWEEN, <, >, ORDER BY) effizient mit O(log n) unterstützen.",
+                    "Weil B-Trees weniger Speicherplatz auf der Festplatte benötigen als Hash-Tabellen.",
+                    "Weil Hash-Indizes nur für Zeichenketten berechnet werden können.",
+                    "Weil B-Trees SQL-Injections automatisch verhindern."
+        ],
+        answer: 0,
+        explanation: "Hash-Indizes können keine Bereichsabfragen oder Sortierungen unterstützen; B-Trees halten Daten geordnet."
+    },
+
+    {
+        id: 844,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "pb2-fiae-software",
+        topic: "PB 2: Architekturmuster (MVC vs. MVVM)",
+        difficulty: "standard",
+        isHard: false,
+        type: "standard",
+        points: 4,
+        question: "In modernen Frontend-Frameworks (z. B. Angular, Vue, WPF) wird häufig MVVM eingesetzt. Welcher Kernmechanismus unterscheidet MVVM wesentlich von MVC?",
+        options: [
+                    "Bidirektionales Daten-Binding (Two-Way Data Binding) zwischen View und ViewModel.",
+                    "Im MVVM-Muster gibt es keine Models mehr.",
+                    "Das ViewModel kommuniziert ausschließlich über TCP-Sockets mit der View.",
+                    "MVVM ist nur für SQL-Datenbanken zugelassen."
+        ],
+        answer: 0,
+        explanation: "Two-Way Data Binding synchronisiert Eingaben und Modelldaten automatisch ohne manuellen Controller-Code."
+    },
+
+    {
+        id: 845,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "pb3-fiae-algo",
+        topic: "PB 3: Schreibtischtest (Trace-Tabelle) für Algorithmus mit Schleife & Akku",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 10,
+        question: `💻 **IHK Abschlussprüfung Teil 2 (PB 3) – Schreibtischtest / Trace-Tabelle (10 Punkte)**
+
+Gegeben ist folgender Algorithmus:
+\`\`\`text
+1  Funktion verarbeiteWerte(int[] zahlen, int grenzwert) : int
+2      int summe := 0
+3      int zaehler := 0
+4      Für i := 0 bis (Länge(zahlen) - 1) mache
+5          Wenn zahlen[i] > grenzwert dann
+6              summe := summe + (zahlen[i] * 2)
+7              zaehler := zaehler + 1
+8          Sonst
+9              summe := summe - zahlen[i]
+10         Ende Wenn
+11     Ende Für
+12     Rückgabe (summe + zaehler)
+13 Ende Funktion
+\`\`\`
+Aufruf: \`verarbeiteWerte(zahlen = [15, 8, 25, 4, 30], grenzwert = 10)\`
+
+**Aufgaben:**
+1. Erstellen Sie eine vollständige Trace-Tabelle (Spalten: Durchlauf, i, zahlen[i], Bedingung, summe, zaehler).
+2. Geben Sie den finalen Rückgabewert der Funktion an.`,
+        solution: `Musterlösung:
+1. Trace-Tabelle:
+- Start: summe = 0, zaehler = 0
+- i = 0 (15 > 10 wahr): summe = 0 + 30 = 30, zaehler = 1
+- i = 1 (8 > 10 falsch): summe = 30 - 8 = 22, zaehler = 1
+- i = 2 (25 > 10 wahr): summe = 22 + 50 = 72, zaehler = 2
+- i = 3 (4 > 10 falsch): summe = 72 - 4 = 68, zaehler = 2
+- i = 4 (30 > 10 wahr): summe = 68 + 60 = 128, zaehler = 3
+2. Rückgabewert: summe (128) + zaehler (3) = 131.`,
+        explanation: "Schrittweises Nachrechnen in Tabellenform verhindert Flüchtigkeitsfehler bei Schleifenaufgaben."
+    },
+
+    {
+        id: 846,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "pb3-fiae-algo",
+        topic: "PB 3: Algorithmus für zweidimensionales Array (2D-Matrix)",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 10,
+        question: `💻 **IHK Abschlussprüfung Teil 2 (PB 3) – 2D-Array Algorithmus (10 Punkte)**
+
+In einer Matrix \`rackTemps[zeilen][spalten]\` (3 Racks mit je 4 Sensoren) liegen Temperaturwerte vor.
+
+**Aufgabe:**
+Schreiben Sie im IHK-Pseudocode die Funktion \`ermittleKritischeSensoren(rackTemps, schwellenwert) : int\`, die:
+1. Das 2D-Array mit verschachtelten Schleifen durchläuft.
+2. Bei Überschreitung des Schwellenwerts eine Alarmmeldung mit Zeile, Spalte und Wert ausgibt.
+3. Einen Zähler erhöht und die Gesamtzahl der Alarme zurückgibt.`,
+        solution: `Musterlösung:
+FUNKTION ermittleKritischeSensoren(rackTemps, schwellenwert) : INT
+    int anzahlAlarme := 0
+    FÜR zeile := 0 BIS (LÄNGE(rackTemps) - 1) MACHE
+        FÜR spalte := 0 BIS (LÄNGE(rackTemps[zeile]) - 1) MACHE
+            WENN rackTemps[zeile][spalte] > schwellenwert DANN
+                AUSGABE 'Alarm Rack ' + zeile + ', Sensor ' + spalte + ': ' + rackTemps[zeile][spalte]
+                anzahlAlarme := anzahlAlarme + 1
+            ENDE WENN
+        ENDE FÜR
+    ENDE FÜR
+    RÜCKGABE anzahlAlarme
+ENDE FUNKTION`,
+        explanation: "Verschachtelte For-Schleifen sind die Standardstruktur für 2D-Gitter und Matrizen."
+    },
+
+    {
+        id: 847,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "pb3-fiae-algo",
+        topic: "PB 3: Algorithmus schreiben (String-Validierung Passwort)",
+        difficulty: "standard",
+        isHard: false,
+        type: "open-text",
+        points: 10,
+        question: `💻 **IHK Abschlussprüfung Teil 2 (PB 3) – Passwort-Validierung (10 Punkte)**
+
+Schreiben Sie im IHK-Pseudocode eine Funktion \`istPasswortGueltig(passwort: String) : Boolean\`, die prüft, ob ein Passwort:
+1. Mindestens 10 Zeichen lang ist.
+2. Mindestens einen Großbuchstaben (A-Z) enthält.
+3. Mindestens eine Ziffer (0-9) enthält.
+4. Mindestens ein Sonderzeichen aus ['!', '?', '$', '%', '&', '*'] enthält.`,
+        solution: `Musterlösung:
+FUNKTION istPasswortGueltig(passwort: STRING) : BOOLEAN
+    WENN LÄNGE(passwort) < 10 DANN RÜCKGABE Falsch ENDE WENN
+    hatGross := Falsch, hatZiffer := Falsch, hatSonder := Falsch
+    sonder := ['!', '?', '$', '%', '&', '*']
+    FÜR i := 0 BIS LÄNGE(passwort) - 1 MACHE
+        z := passwort[i]
+        WENN z >= 'A' UND z <= 'Z' DANN hatGross := Wahr ENDE WENN
+        WENN z >= '0' UND z <= '9' DANN hatZiffer := Wahr ENDE WENN
+        WENN ENTHÄLT(sonder, z) DANN hatSonder := Wahr ENDE WENN
+    ENDE FÜR
+    RÜCKGABE (hatGross UND hatZiffer UND hatSonder)
+ENDE FUNKTION`,
+        explanation: "Nutzung boolescher Flags und zeichenweise Iteration mit Vorabprüfung der Länge."
+    },
+
+    {
+        id: 848,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "pb3-fiae-algo",
+        topic: "PB 3: Asymptotische Laufzeit (Big-O) Sortier- & Suchalgorithmen",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 8,
+        question: `💻 **IHK Abschlussprüfung Teil 2 (PB 3) – Laufzeitkomplexität O-Notation (8 Punkte)**
+
+1. Geben Sie die durchschnittliche Laufzeitkomplexität (O-Notation) an für: Indexzugriff arr[i], Lineare Suche, Binäre Suche, Quicksort, Bubble Sort.
+2. Warum kann Quicksort auf O(n²) abfallen und wie hilft das Pivot-Element?
+3. Welcher Algorithmus garantiert auch im Worst-Case O(n log n)?`,
+        solution: `Musterlösung:
+1. Laufzeiten (Average):
+   - Indexzugriff: O(1)
+   - Lineare Suche: O(n)
+   - Binäre Suche: O(log n)
+   - Quicksort: O(n log n)
+   - Bubble Sort: O(n²)
+2. Quicksort Worst-Case O(n²): Tritt auf, wenn das Pivot-Element stets das kleinste oder größte Element der Restliste ist (z. B. vorsortiertes Array). Vermeidung durch Median-of-Three oder Zufallswahl des Pivots.
+3. Mergesort (oder Heapsort) garantiert O(n log n) auch im Worst-Case.`,
+        explanation: "O(1) < O(log n) < O(n) < O(n log n) < O(n²)."
+    },
+
+    {
+        id: 849,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "pb3-fiae-algo",
+        topic: "PB 3: Abstrakte Datentypen Stack (LIFO) vs. Queue (FIFO)",
+        difficulty: "standard",
+        isHard: false,
+        type: "open-text",
+        points: 8,
+        question: `💻 **IHK Abschlussprüfung Teil 2 (PB 3) – Datenstrukturen Stack & Queue (8 Punkte)**
+
+1. Nach welchen Prinzipien (LIFO / FIFO) arbeiten Stack und Queue?
+2. Nennen Sie die Kernoperationen für beide Strukturen.
+3. Nennen Sie für jede Struktur ein typisches Anwendungsbeispiel.`,
+        solution: `Musterlösung:
+1. Prinzipien: Stack = LIFO (Last In, First Out). Queue = FIFO (First In, First Out).
+2. Operationen:
+   - Stack: push() [Einfügen], pop() [Entfernen], peek() [Anschauen].
+   - Queue: enqueue() [Einfügen], dequeue() [Entfernen], peek() [Anschauen].
+3. Anwendungsbeispiele:
+   - Stack: Undo-Funktion in Texteditoren, Call-Stack bei Funktionsaufrufen, Syntaxprüfung (Klammerung).
+   - Queue: Druckaufträge (Print Spooler), Message-Broker / Request-Queue.`,
+        explanation: "Stack = Tellerstapel (LIFO); Queue = Warteschlange an der Kasse (FIFO)."
+    },
+
+    {
+        id: 850,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "pb3-fiae-algo",
+        topic: "PB 3: SOLID-Prinzipien (Dependency Inversion & Dependency Injection)",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 10,
+        question: `💻 **IHK Abschlussprüfung Teil 2 (PB 3) – Clean Code & SOLID (10 Punkte)**
+
+Eine Klasse 'OrderService' instanziiert im eigenen Konstruktor fest 'new MySQLDatabase()' und 'new SmtpEmailService()'.
+
+**Aufgaben:**
+1. Gegen welches SOLID-Prinzip verstößt dieser Entwurf?
+2. Welche Nachteile entstehen beim Unit-Testing?
+3. Skizzieren Sie das refaktorierte Design mit Interfaces und Constructor Injection.`,
+        solution: `Musterlösung:
+1. Prinzip: Dependency Inversion Principle (DIP – Buchstabe D in SOLID).
+2. Nachteile: OrderService kann nicht isoliert getestet werden, da er immer eine echte DB und SMTP-Verbindung aufbaut (Mocks können nicht übergeben werden).
+3. Refaktoriertes Design:
+   - Interfaces definieren: IDatabase und INotificationService.
+   - Constructor Injection im OrderService:
+     public OrderService(IDatabase db, INotificationService notify) {
+         this.db = db;
+         this.notify = notify;
+     }`,
+        explanation: "Abhängigkeit von Abstraktionen, nicht von konkreten Implementierungen."
+    },
+
+    {
+        id: 851,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "pb3-fiae-algo",
+        topic: "PB 3: Komplexe relationale SQL-Abfrage (INNER/LEFT JOIN, GROUP BY, HAVING)",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 10,
+        question: `💻 **IHK Abschlussprüfung Teil 2 (PB 3) – SQL-Abfrage über mehrere Tabellen (10 Punkte)**
+
+Tabellen: kunde (kunde_id, name, ort), bestellung (bestell_id, kunde_id, bestelldatum), bestellposition (pos_id, bestell_id, artikel_id, menge, einzelpreis).
+
+**Aufgabe:**
+Schreiben Sie eine SQL-Abfrage für Kundennamen, Ort, Bestellanzahl und Gesamtumsatz. Auch Kunden ohne Bestellung müssen mit Umsatz 0 erscheinen. Filter: Nur Kunden mit Gesamtumsatz >= 500 € ODER aus 'Stuttgart'. Sortierung absteigend nach Umsatz.`,
+        solution: `Musterlösung:
+SELECT 
+    k.name, 
+    k.ort, 
+    COUNT(DISTINCT b.bestell_id) AS anzahl_bestellungen, 
+    COALESCE(SUM(bp.menge * bp.einzelpreis), 0.00) AS gesamtumsatz
+FROM kunde k
+LEFT OUTER JOIN bestellung b ON k.kunde_id = b.kunde_id
+LEFT OUTER JOIN bestellposition bp ON b.bestell_id = bp.bestell_id
+GROUP BY k.kunde_id, k.name, k.ort
+HAVING gesamtumsatz >= 500.00 OR k.ort = 'Stuttgart'
+ORDER BY gesamtumsatz DESC;`,
+        explanation: "LEFT JOIN stellt sicher, dass Kunden ohne Bestellungen nicht weggefiltert werden; HAVING filtert Aggregatwerte."
+    },
+
+    {
+        id: 852,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "fiae-testing",
+        topic: "PB 3: White-Box-Testing & Zyklomatische Komplexität nach McCabe",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 10,
+        question: `🧪 **IHK Abschlussprüfung Teil 2 (PB 3) – McCabe-Metrik (10 Punkte)**
+
+Ein Kontrollflussgraph hat e = 11 Kanten, n = 9 Knoten, p = 1 Komponente und d = 3 Verzweigungen.
+
+**Aufgaben:**
+1. Berechnen Sie V(G) nach e - n + 2p und nach d + 1.
+2. Welche Bedeutung hat der Wert für die Anzahl der Testfälle (Basispfade)?
+3. Vergleichen Sie Anweisungsüberdeckung (C0) und Zweigüberdeckung (C1).`,
+        solution: `Musterlösung:
+1. Berechnung: V(G) = 11 - 9 + (2 × 1) = 4. Alternativ: V(G) = d + 1 = 3 + 1 = 4.
+2. Bedeutung: Es existieren 4 linear unabhängige Basispfade; es sind mindestens 4 Testfälle für vollständige Pfadüberdeckung nötig.
+3. C0 vs. C1: C0 verlangt, dass jede Codezeile einmal ausgeführt wird. C1 verlangt, dass jeder Zweig (True/False) jeder Bedingung getestet wird. C1 ist gründlicher als C0.`,
+        explanation: "McCabe V(G) = e - n + 2p = d + 1 bestimmt die Mindestanzahl linear unabhängiger Testfälle."
+    },
+
+    {
+        id: 853,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "fiae-testing",
+        topic: "PB 3: Black-Box-Testing (Äquivalenzklassen & Grenzwertanalyse)",
+        difficulty: "standard",
+        isHard: false,
+        type: "open-text",
+        points: 8,
+        question: `🧪 **IHK Abschlussprüfung Teil 2 (PB 3) – Black-Box-Testing (8 Punkte)**
+
+Ein Alterseingabefeld akzeptiert Werte von 18 bis 120 Jahren. Unter 18: 'Minderjährig'. Kleiner 0 oder größer 120: 'Ungültig'.
+
+**Aufgaben:**
+1. Bestimmen Sie gültige und ungültige Äquivalenzklassen.
+2. Bestimmen Sie die Testwerte für die Grenzwertanalyse an den Bereichsgrenzen 0, 18 und 120.`,
+        solution: `Musterlösung:
+1. Äquivalenzklassen:
+   - ÄK 1 (ungültig): Alter < 0
+   - ÄK 2 (eingeschränkt): 0 <= Alter <= 17
+   - ÄK 3 (gültig): 18 <= Alter <= 120
+   - ÄK 4 (ungültig): Alter > 120
+   - ÄK 5 (ungültig): Nicht-numerische Eingaben
+2. Grenzwerte:
+   - Grenze 0: -1, 0, 1
+   - Grenze 18: 17, 18, 19
+   - Grenze 120: 119, 120, 121.`,
+        explanation: "Grenzwerte testen die Ränder gültiger und ungültiger Äquivalenzklassen."
+    },
+
+    {
+        id: 854,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "pb3-fiae-algo",
+        topic: "PB 3: Binäre Suche (Voraussetzung & Laufzeit)",
+        difficulty: "standard",
+        isHard: false,
+        type: "standard",
+        points: 4,
+        question: "Welche zwingende Voraussetzung muss eine Datenmenge erfüllen, damit der Algorithmus der binären Suche ausgeführt werden kann?",
+        options: [
+                    "Die Elemente müssen sortiert vorliegen.",
+                    "Die Elementanzahl muss eine Zweierpotenz sein.",
+                    "Es dürfen nur ganzzahlige Werte sein.",
+                    "Die Daten müssen in einer doppelt verketteten Liste liegen."
+        ],
+        answer: 0,
+        explanation: "Binäre Suche erfordert sortierte Daten; Laufzeit: O(log n)."
+    },
+
+    {
+        id: 855,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "pb3-fiae-algo",
+        topic: "PB 3: Rekursion & StackOverflowError",
+        difficulty: "standard",
+        isHard: false,
+        type: "standard",
+        points: 4,
+        question: "Was geschieht zur Laufzeit, wenn in einer rekursiven Methode die Abbruchbedingung niemals erreicht wird?",
+        options: [
+                    "Es kommt zum Programmabsturz durch einen StackOverflowError.",
+                    "Der Garbage Collector bricht die Methode nach 100 Durchläufen ab.",
+                    "Die Methode liefert automatisch null zurück.",
+                    "Die Methode wird in einen Hintergrund-Thread verschoben."
+        ],
+        answer: 0,
+        explanation: "Jeder Aufruf belegt einen Stack-Frame; ohne Abbruchbedingung läuft der Stack voll."
+    },
+
+    {
+        id: 856,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "pb3-fiae-algo",
+        topic: "PB 3: Datenbank-Transaktionen (ACID-Prinzip)",
+        difficulty: "hard",
+        isHard: true,
+        type: "standard",
+        points: 4,
+        question: "Wofür steht der Buchstabe 'A' im ACID-Prinzip von Datenbanksystemen?",
+        options: [
+                    "Atomicity (Atomarität: Transaktion wird ganz oder gar nicht ausgeführt)",
+                    "Availability (Verfügbarkeit: Reaktionszeit unter 1 Sekunde)",
+                    "Authentication (Authentifizierung: Zugriff nur mit Passwort)",
+                    "Asynchrony (Asynchronität: Pufferung im Cache)"
+        ],
+        answer: 0,
+        explanation: "ACID = Atomicity, Consistency, Isolation, Durability."
+    },
+
+    {
+        id: 857,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "pb3-fiae-algo",
+        topic: "PB 3: SQL-Klauseln (WHERE vs. HAVING)",
+        difficulty: "standard",
+        isHard: false,
+        type: "standard",
+        points: 4,
+        question: "Worin besteht der funktionale Unterschied zwischen WHERE und HAVING in SQL?",
+        options: [
+                    "WHERE filtert Zeilen vor der Gruppierung; HAVING filtert aggregierte Gruppen nach GROUP BY.",
+                    "WHERE funktioniert nur bei Texten; HAVING nur bei Zahlen.",
+                    "HAVING kann nur mit ORDER BY verwendet werden.",
+                    "Es gibt keinen Unterschied."
+        ],
+        answer: 0,
+        explanation: "WHERE filtert Quelldatensätze; HAVING filtert Aggregate nach GROUP BY."
+    },
+
+    {
+        id: 858,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "fiae-testing",
+        topic: "PB 3: Test-Driven Development (Red-Green-Refactor)",
+        difficulty: "standard",
+        isHard: false,
+        type: "standard",
+        points: 4,
+        question: "In welcher Reihenfolge laufen die Phasen des TDD-Zyklus (Red-Green-Refactor) ab?",
+        options: [
+                    "1. Fehlschlagenden Test schreiben (Red) -> 2. Minimalen Code schreiben, bis Test besteht (Green) -> 3. Code optimieren (Refactor).",
+                    "1. Produktivcode schreiben -> 2. Tests schreiben -> 3. Doku verfassen.",
+                    "1. Refactoring -> 2. Test rot färben -> 3. Code löschen.",
+                    "1. Performance-Messung -> 2. Sicherheitsaudit -> 3. Release."
+        ],
+        answer: 0,
+        explanation: "TDD: Test zuerst schreiben (Red), implementieren (Green), aufräumen (Refactor)."
+    },
+
+    {
+        id: 859,
+        examLevel: "ap2",
+        pruefungsbereich: "PB4",
+        theme: "pb4-wiso",
+        topic: "PB 4: Kündigungsschutzgesetz (KSchG) & Sozialauswahl",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 10,
+        question: `⚖️ **IHK Abschlussprüfung Teil 2 (PB 4: WiSo) – Kündigungsschutz & Sozialauswahl (10 Punkte)**
+
+Ein Betrieb mit 65 Mitarbeitern plant Stellenabbau.
+
+**Aufgaben:**
+1. Wann findet das KSchG Anwendung (Wartezeit & Betriebsgröße)?
+2. Welche drei Kündigungsgründe unterscheidet das KSchG?
+3. Welche vier Kriterien sind bei der Sozialauswahl nach § 1 Abs. 3 KSchG zwingend zu prüfen?
+4. Welche Frist gilt für eine Kündigungsschutzklage?`,
+        solution: `Musterlösung:
+1. Voraussetzungen KSchG: Arbeitsverhältnis > 6 Monate bestanden UND Betrieb beschäftigt regelmäßig mehr als 10 Arbeitnehmer.
+2. Die drei Kündigungsgründe:
+   - Personenbedingt (z. B. dauerhafte Krankheit ohne Besserungsaussicht)
+   - Verhaltensbedingt (z. B. beharrliche Arbeitsverweigerung nach Abmahnung)
+   - Betriebsbedingt (dringende betriebliche Erfordernisse / Stellenabbau).
+3. Die vier Kriterien der Sozialauswahl:
+   - Dauer der Betriebszugehörigkeit
+   - Lebensalter
+   - Unterhaltspflichten
+   - Schwerbehinderung.
+4. Klagefrist: Innerhalb von 3 Wochen nach Zugang der schriftlichen Kündigung beim Arbeitsgericht.`,
+        explanation: "KSchG-Frist: 3 Wochen ab Zugang der Kündigung."
+    },
+
+    {
+        id: 860,
+        examLevel: "ap2",
+        pruefungsbereich: "PB4",
+        theme: "pb4-wiso",
+        topic: "PB 4: Berufsbildungsgesetz (BBiG) – Kündigung in und nach der Probezeit",
+        difficulty: "standard",
+        isHard: false,
+        type: "open-text",
+        points: 8,
+        question: `⚖️ **IHK Abschlussprüfung Teil 2 (PB 4: WiSo) – BBiG Ausbildungsrecht (8 Punkte)**
+
+1. Wie lange dauert die Probezeit nach BBiG mindestens und höchstens?
+2. Wie kann während der Probezeit gekündigt werden (Frist, Begründung)?
+3. Wie kann nach der Probezeit gekündigt werden (durch Betrieb vs. durch Azubi)?`,
+        solution: `Musterlösung:
+1. Probezeit: Mindestens 1 Monat, höchstens 4 Monate (§ 20 BBiG).
+2. Während der Probezeit: Schriftlich, jederzeit fristlos und ohne Angabe von Gründen (§ 22 Abs. 1 BBiG).
+3. Nach der Probezeit:
+   - Durch Betrieb: Nur noch fristlos aus wichtigem Grund (§ 22 Abs. 2 Nr. 1 BBiG). Ordentliche Kündigung durch den Betrieb ist ausgeschlossen!
+   - Durch Azubi: Fristlos aus wichtigem Grund ODER mit 4 Wochen Frist bei Berufsaufgabe / Berufswechsel.`,
+        explanation: "Nach der Probezeit kann der Betrieb einen Azubi nicht ordentlich kündigen."
+    },
+
+    {
+        id: 861,
+        examLevel: "ap2",
+        pruefungsbereich: "PB4",
+        theme: "pb4-wiso",
+        topic: "PB 4: Betriebsverfassungsgesetz (BetrVG) – Mitbestimmungsrechte des Betriebsrats",
+        difficulty: "standard",
+        isHard: false,
+        type: "open-text",
+        points: 8,
+        question: `⚖️ **IHK Abschlussprüfung Teil 2 (PB 4: WiSo) – Betriebsrat & Mitbestimmung (8 Punkte)**
+
+1. Welche Mitbestimmungsrechte (§ 87 BetrVG) hat der Betriebsrat bei:
+   - Einführung von Videoüberwachung an Entwicklerplätzen
+   - Anordnung von Samstags-Überstunden
+2. Welche Rechtsfolge tritt ein, wenn der Arbeitgeber Maßnahmen nach § 87 BetrVG ohne Zustimmung umsetzt?
+3. Welche Rolle spielt der Betriebsrat bei Kündigungen (§ 102 BetrVG)?`,
+        solution: `Musterlösung:
+1. Rechte nach § 87 BetrVG:
+   - Videoüberwachung: Echte Mitbestimmung nach § 87 Abs. 1 Nr. 6 BetrVG (Überwachungseinrichtungen).
+   - Überstunden: Echte Mitbestimmung nach § 87 Abs. 1 Nr. 3 BetrVG (Verlängerung der Arbeitszeit).
+2. Rechtsfolge: Maßnahme ist unwirksam; Betriebsrat kann Unterlassungsanspruch vor dem Arbeitsgericht erwirken. Einigungsstelle entscheidet bei Uneinigkeit.
+3. Bei Kündigung (§ 102 BetrVG): Der Betriebsrat muss vor jeder Kündigung angehört werden. Eine Kündigung ohne vorherige Anhörung ist nichtig!`,
+        explanation: "§ 87 BetrVG regelt die echte Mitbestimmung; § 102 BetrVG die Anhörung vor Kündigung."
+    },
+
+    {
+        id: 862,
+        examLevel: "ap2",
+        pruefungsbereich: "PB4",
+        theme: "pb4-wiso",
+        topic: "PB 4: BGB Kaufvertragsstörungen (Sachmangel & Vorrang der Nacherfüllung)",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 10,
+        question: `⚖️ **IHK Abschlussprüfung Teil 2 (PB 4: WiSo) – Kaufvertragsstörungen & Sachmangel (10 Punkte)**
+
+Ein Unternehmen kauft Workstations; 4 Geräte sind defekt.
+
+**Aufgaben:**
+1. Welcher Mangel nach § 434 BGB liegt vor?
+2. Welche Rechte hat der Käufer im ersten Schritt (Vorrang der Nacherfüllung, § 439 BGB)? Wer trägt die Kosten?
+3. Wann greifen Sekundärrechte (Rücktritt, Minderung, Schadensersatz)? Wann gilt die Nachbesserung als fehlgeschlagen?`,
+        solution: `Musterlösung:
+1. Mangel: Beschaffenheitsmangel (§ 434 BGB) – Sache eignet sich nicht für gewöhnliche Verwendung.
+2. Vorrang der Nacherfüllung (§ 439 BGB): Käufer hat Wahlrecht zwischen Nachbesserung (Reparatur) oder Nachlieferung (Ersatzgerät). Verkäufer trägt alle Transport-, Wege-, Arbeits- und Materialkosten.
+3. Sekundärrechte: Erst nach fruchtlosem Ablauf einer angemessenen Nachfrist (Rücktritt oder Minderung, ggf. Schadensersatz). Nachbesserung gilt in der Regel nach dem 2. erfolglosen Versuch als fehlgeschlagen (§ 440 BGB).`,
+        explanation: "Vorrang der Nacherfüllung: Erst Nachbesserung/Ersatzlieferung fordern, dann Rücktritt/Minderung."
+    },
+
+    {
+        id: 863,
+        examLevel: "ap2",
+        pruefungsbereich: "PB4",
+        theme: "pb4-wiso",
+        topic: "PB 4: Handelskauf (§ 377 HGB) – Untersuchungs- und Rügepflicht",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 8,
+        question: `⚖️ **IHK Abschlussprüfung Teil 2 (PB 4: WiSo) – Rügepflicht beim Handelskauf (8 Punkte)**
+
+Zwei Kaufleute schließen einen B2B-Kaufvertrag über 100 Switches ab.
+
+**Aufgaben:**
+1. Welche Pflicht trifft den Käufer nach § 377 HGB?
+2. Unterscheiden Sie Rügefristen für offene und versteckte Mängel.
+3. Welche Rechtsfolge tritt ein, wenn die Rüge versäumt wird?`,
+        solution: `Musterlösung:
+1. Pflicht: Untersuchungs- und Rügepflicht nach Ablieferung der Ware.
+2. Fristen:
+   - Offene Mängel: Unverzüglich (ohne schuldhaftes Zögern, ca. 1–3 Tage) nach Lieferung.
+   - Versteckte Mängel: Unverzüglich nach der Entdeckung.
+3. Rechtsfolge: Genehmigungsfiktion (§ 377 Abs. 2 HGB). Die Ware gilt als genehmigt, sämtliche Gewährleistungsansprüche für diesen Mangel erlöschen!`,
+        explanation: "Gilt nur beim beiderseitigen Handelskauf (B2B)."
+    },
+
+    {
+        id: 864,
+        examLevel: "ap2",
+        pruefungsbereich: "PB4",
+        theme: "pb4-wiso",
+        topic: "PB 4: DSGVO (Grundsätze, Betroffenenrechte & Auftragsverarbeitung)",
+        difficulty: "standard",
+        isHard: false,
+        type: "open-text",
+        points: 8,
+        question: `⚖️ **IHK Abschlussprüfung Teil 2 (PB 4: WiSo) – Datenschutz nach DSGVO (8 Punkte)**
+
+1. Erläutern Sie die Grundsätze Rechtmäßigkeit/Transparenz, Zweckbindung und Datenminimierung (Art. 5 DSGVO).
+2. Nennen Sie drei Betroffenenrechte (Art. 15 ff. DSGVO).
+3. Was ist ein Vertrag zur Auftragsverarbeitung (AVV nach Art. 28 DSGVO)?`,
+        solution: `Musterlösung:
+1. Grundsätze:
+   - Rechtmäßigkeit & Transparenz: Verarbeitung nur mit Rechtsgrundlage (z. B. Einwilligung, Vertrag) und nachvollziehbar.
+   - Zweckbindung: Daten nur für festgelegte, eindeutige Zwecke.
+   - Datenminimierung: So viele Daten wie nötig, so wenige wie möglich.
+2. Rechte: Recht auf Auskunft (Art. 15), Recht auf Löschung / Vergessenwerden (Art. 17), Recht auf Datenübertragbarkeit (Art. 20).
+3. AVV: Vertrag zwischen Verantwortlichem und externem IT-Dienstleister (z. B. Cloud-Hoster), der personenbezogene Daten im Auftrag verarbeitet.`,
+        explanation: "DSGVO-Grundsätze und AVV sind Standardfragen für IT-Berufe."
+    },
+
+    {
+        id: 867,
+        examLevel: "ap2",
+        pruefungsbereich: "PB4",
+        theme: "pb4-wiso",
+        topic: "PB 4: Kündigungsschutzgesetz (Wartezeit & Betriebsgröße)",
+        difficulty: "standard",
+        isHard: false,
+        type: "standard",
+        points: 4,
+        question: "Unter welchen gesetzlichen Voraussetzungen findet das Kündigungsschutzgesetz (KSchG) Anwendung?",
+        options: [
+                    "Arbeitsverhältnis besteht länger als 6 Monate UND im Betrieb sind regelmäßig mehr als 10 Arbeitnehmer beschäftigt.",
+                    "Die Probezeit wurde bestanden, unabhängig von der Betriebsgröße.",
+                    "Der Betrieb hat mindestens 5 Mitarbeiter und macht Gewinn.",
+                    "Der Mitarbeiter ist Mitglied einer Gewerkschaft."
+        ],
+        answer: 0,
+        explanation: "> 6 Monate Wartezeit und > 10 Arbeitnehmer nach § 1 und § 23 KSchG."
+    },
+
+    {
+        id: 868,
+        examLevel: "ap2",
+        pruefungsbereich: "PB4",
+        theme: "pb4-wiso",
+        topic: "PB 4: Fristlose Kündigung (§ 626 BGB – 2-Wochen-Erklärungsfrist)",
+        difficulty: "standard",
+        isHard: false,
+        type: "standard",
+        points: 4,
+        question: "Innerhalb welcher Frist muss eine außerordentliche (fristlose) Kündigung (§ 626 Abs. 2 BGB) ausgesprochen werden?",
+        options: [
+                    "Innerhalb von 2 Wochen ab Kenntnis der Tatsachen",
+                    "Innerhalb von 3 Wochen",
+                    "Innerhalb von 4 Wochen",
+                    "Bis zum Ende des Monats"
+        ],
+        answer: 0,
+        explanation: "Fristlose Kündigung muss binnen 2 Wochen nach Kenntnis des wichtigen Grundes erfolgen."
+    },
+
+    {
+        id: 869,
+        examLevel: "ap2",
+        pruefungsbereich: "PB4",
+        theme: "pb4-wiso",
+        topic: "PB 4: Betriebsratswahl (Aktives vs. Passives Wahlrecht nach BetrVG)",
+        difficulty: "standard",
+        isHard: false,
+        type: "standard",
+        points: 4,
+        question: "Welche Altersgrenzen gelten nach BetrVG für das aktive (wählen) und passive (gewählt werden) Wahlrecht?",
+        options: [
+                    "Wählen: Ab 16 Jahren; Gewählt werden: Ab 18 Jahren und 6 Monaten Betriebszugehörigkeit.",
+                    "Wählen: Ab 18 Jahren; Gewählt werden: Ab 21 Jahren.",
+                    "Wählen und gewählt werden: Jeweils ab 18 Jahren ohne Wartezeit.",
+                    "Nur Vollzeitkräfte dürfen wählen."
+        ],
+        answer: 0,
+        explanation: "Aktiv: ab 16 (§ 7 BetrVG); Passiv: ab 18 bei 6 Monaten Zugehörigkeit (§ 8 BetrVG)."
+    },
+
+    {
+        id: 870,
+        examLevel: "ap2",
+        pruefungsbereich: "PB4",
+        theme: "pb4-wiso",
+        topic: "PB 4: DSGVO (Meldepflicht bei Sicherheitsvorfällen / Datenpannen)",
+        difficulty: "standard",
+        isHard: false,
+        type: "standard",
+        points: 4,
+        question: "Innerhalb welcher Frist muss eine Datenschutzverletzung nach Art. 33 DSGVO an die Aufsichtsbehörde gemeldet werden?",
+        options: [
+                    "Unverzüglich, möglichst binnen 72 Stunden",
+                    "Binnen 24 Stunden",
+                    "Binnen 14 Tagen",
+                    "Erst nach Abschluss der internen Ermittlungen"
+        ],
+        answer: 0,
+        explanation: "Art. 33 DSGVO: Binnen 72 Stunden nach Bekanntwerden."
+    },
+
+    {
+        id: 871,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "bawue-fiae",
+        topic: "PB 2/WiSo (BaWü): Kunden-ABC-Analyse (Pareto-Prinzip 80/20)",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 12,
+        question: `📊 **Baden-Württembergische Abschlussprüfung AP2 – Kunden-ABC-Analyse (12 Punkte)**
+
+Gesamtumsatz 500.000,00 € auf 5 Kunden:
+- Alpha: 325.000 €
+- Beta: 85.000 €
+- Gamma: 50.000 €
+- Delta: 25.000 €
+- Epsilon: 15.000 €
+
+Klassen: A-Kunden bis kumuliert 80 %, B-Kunden 80–95 %, C-Kunden restliche 5 %.
+
+**Aufgaben:**
+1. Berechnen Sie Anteile, kumulierte Werte und die Klasseneinteilung.
+2. Geben Sie je zwei Handlungsempfehlungen für A- und C-Kunden.`,
+        solution: `Musterlösung:
+1. Tabelle:
+- Alpha: 325.000 € (65,0 % | kum. 65,0 %) -> Klasse A
+- Beta: 85.000 € (17,0 % | kum. 82,0 %) -> Klasse B (Grenzfall A/B)
+- Gamma: 50.000 € (10,0 % | kum. 92,0 %) -> Klasse B
+- Delta: 25.000 € (5,0 % | kum. 97,0 %) -> Klasse C
+- Epsilon: 15.000 € (3,0 % | kum. 100,0 %) -> Klasse C
+2. Maßnahmen:
+- A-Kunden: Persönliche Key-Account-Betreuung, Premium-SLA, Zufriedenheitsanalysen.
+- C-Kunden: Standardisierung/Automatisierung (Self-Service-Portal), Reduzierung manueller Vertriebszeiten.`,
+        explanation: "Kunden-ABC nach Pareto 80/20 ist der Klassiker in BaWü."
+    },
+
+    {
+        id: 872,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "bawue-fiae",
+        topic: "PB 2/WiSo: Deckungsbeitrag & Gewinnschwelle (Break-Even-Point)",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 10,
+        question: `📊 **IHK Abschlussprüfung Teil 2 – Deckungsbeitrag & Break-Even-Point (10 Punkte)**
+
+Cloud-Lizenz: Verkaufspreis p = 120,00 €; variable Kosten kv = 40,00 €; Fixkosten Kf = 240.000,00 €/Jahr.
+
+**Aufgaben:**
+1. Berechnen Sie den Stückdeckungsbeitrag (db).
+2. Berechnen Sie den Break-Even-Point in Stück (Menge) und Euro (Umsatz).
+3. Wie viele Lizenzen müssen für einen Zielgewinn von 60.000,00 € verkauft werden?`,
+        solution: `Musterlösung:
+1. db = p - kv = 120 € - 40 € = 80,00 € pro Lizenz.
+2. BEP-Menge = Kf / db = 240.000 € / 80 € = 3.000 Lizenzen.
+   BEP-Umsatz = 3.000 × 120 € = 360.000,00 €.
+3. Zielmenge = (Kf + Gewinn) / db = (240.000 € + 60.000 €) / 80 € = 300.000 € / 80 € = 3.750 Lizenzen.`,
+        explanation: "BEP-Menge = Fixkosten / Deckungsbeitrag."
+    },
+
+    {
+        id: 873,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "pb2-fiae-software",
+        topic: "PB 2: Projektmanagement: Netzplantechnik (Kritischer Pfad & Pufferzeiten)",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 10,
+        question: `📱 **IHK Abschlussprüfung Teil 2 (PB 2) – Netzplantechnik & Kritischer Pfad (10 Punkte)**
+
+Projektnetzplan mit Vorgängen A (4 Tage), B (8 Tage, nach A), C (3 Tage, nach A), D (5 Tage, nach C), E (4 Tage, nach B und D).
+
+**Aufgaben:**
+1. Berechnen Sie FAZ, FEZ, SAZ, SEZ für alle Vorgänge.
+2. Bestimmen Sie den Kritischen Pfad und die Gesamtdauer.
+3. Was bedeutet eine Verzögerung von Vorgang C um 2 Tage?`,
+        solution: `Musterlösung:
+1. Vorwärtsrechnung: A (0-4), B (4-12), C (4-7), D (7-12), E (12-16). Gesamtdauer: 16 Tage.
+2. Rückwärtsrechnung: E (12-16), B (4-12), D (7-12), C (4-7), A (0-4). Alle Puffer = 0.
+3. Kritische Pfade: A-B-E und A-C-D-E (beide 16 Tage, GP = 0).
+4. Da Vorgang C auf dem kritischen Pfad liegt, verschiebt eine Verzögerung um 2 Tage das Gesamtprojekt unmittelbar von Tag 16 auf Tag 18.`,
+        explanation: "Kritischer Pfad = Pfad mit Pufferzeit 0; jede Verzögerung verschiebt das Projektende."
+    },
+
+    {
+        id: 874,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "pb2-fiae-software",
+        topic: "PB 2: Nutzwertanalyse (NWA) zur Software-Auswahl",
+        difficulty: "standard",
+        isHard: false,
+        type: "open-text",
+        points: 8,
+        question: `📱 **IHK Abschlussprüfung Teil 2 (PB 2) – Nutzwertanalyse (8 Punkte)**
+
+Nutzwertanalyse für 2 Systeme mit Gewichtung: Funktionalität 40 %, Usability 30 %, Kosten 20 %, Support 10 %.
+Bewertung (1-10):
+- System A: Funk=8, Usab=7, Kost=6, Supp=9
+- System B: Funk=9, Usab=8, Kost=4, Supp=7
+
+**Aufgaben:**
+1. Berechnen Sie die Gesamtpunktzahl für beide Systeme.
+2. Welches System soll gewählt werden?`,
+        solution: `Musterlösung:
+1. Berechnung:
+- System A: (8 × 0,4) + (7 × 0,3) + (6 × 0,2) + (9 × 0,1) = 3,2 + 2,1 + 1,2 + 0,9 = 7,4 Punkte.
+- System B: (9 × 0,4) + (8 × 0,3) + (4 × 0,2) + (7 × 0,1) = 3,6 + 2,4 + 0,8 + 0,7 = 7,5 Punkte.
+2. Entscheidung: System B hat mit 7,5 Punkten den höheren Nutzwert und ist zu wählen.`,
+        explanation: "Nutzwert = Summe(Gewichtung × Punktwert)."
+    },
+
+    {
+        id: 875,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "pb3-fiae-algo",
+        topic: "PB 3: Relationale DDL (CREATE TABLE mit Constraints & Fremdschlüssel)",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 10,
+        question: `💻 **IHK Abschlussprüfung Teil 2 (PB 3) – SQL DDL (10 Punkte)**
+
+Erstellen Sie Tabellendefinitionen für:
+1. 'projekt' (projekt_id INT PK Auto-Increment, bezeichnung VARCHAR(100) NOT NULL, budget DECIMAL(10,2) CHECK budget > 0).
+2. 'aufgabe' (aufgabe_id INT PK, projekt_id INT FK mit ON DELETE CASCADE, titel VARCHAR(150), status VARCHAR(20) DEFAULT 'OFFEN').`,
+        solution: `Musterlösung:
+CREATE TABLE projekt (
+    projekt_id INT AUTO_INCREMENT PRIMARY KEY,
+    bezeichnung VARCHAR(100) NOT NULL,
+    budget DECIMAL(10, 2) NOT NULL,
+    CONSTRAINT chk_budget CHECK (budget > 0)
+);
+
+CREATE TABLE aufgabe (
+    aufgabe_id INT PRIMARY KEY,
+    projekt_id INT NOT NULL,
+    titel VARCHAR(150) NOT NULL,
+    status VARCHAR(20) DEFAULT 'OFFEN',
+    FOREIGN KEY (projekt_id) REFERENCES projekt(projekt_id) ON DELETE CASCADE
+);`,
+        explanation: "ON DELETE CASCADE löscht Kind-Datensätze automatisch mit."
+    },
+
+    {
+        id: 876,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "pb3-fiae-algo",
+        topic: "PB 3: Datenstrukturen: Binärer Suchbaum (BST) & Inorder-Traversierung",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 8,
+        question: `💻 **IHK Abschlussprüfung Teil 2 (PB 3) – Binäre Suchbäume (8 Punkte)**
+
+Schlüssel [50, 30, 70, 20, 40, 60, 80] werden in einen binären Suchbaum eingefügt.
+
+**Aufgaben:**
+1. Skizzieren Sie den Baum.
+2. Geben Sie die Reihenfolge für Inorder, Preorder und Postorder an.
+3. Was ist die Besonderheit der Inorder-Ausgabe?`,
+        solution: `Musterlösung:
+1. Baum: Wurzel 50; linker Teilbaum (30 mit 20 und 40); rechter Teilbaum (70 mit 60 und 80).
+2. Traversierungen:
+   - Inorder: 20, 30, 40, 50, 60, 70, 80
+   - Preorder: 50, 30, 20, 40, 70, 60, 80
+   - Postorder: 20, 40, 30, 60, 80, 70, 50
+3. Besonderheit: Inorder liefert die Schlüssel immer in aufsteigend sortierter Reihenfolge.`,
+        explanation: "Inorder (LNR) bei BST = sortiertes Array."
+    },
+
+    {
+        id: 877,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "pb3-fiae-algo",
+        topic: "PB 3: Datenstrukturen: Hash-Tabelle & Kollisionsbehandlung",
+        difficulty: "standard",
+        isHard: false,
+        type: "open-text",
+        points: 8,
+        question: `💻 **IHK Abschlussprüfung Teil 2 (PB 3) – Hash-Tabellen (8 Punkte)**
+
+1. Was ist eine Kollision in einer Hash-Tabelle?
+2. Erläutern Sie Chaining (Verkettung) und Open Addressing (Offenes Sondieren).
+3. Wann entsteht die Worst-Case-Laufzeit O(n)?`,
+        solution: `Musterlösung:
+1. Kollision: Zwei unterschiedliche Schlüssel liefern denselben Hash-Wert / Tabellenindex.
+2. Strategien:
+   - Chaining: Jeder Tabelleneintrag führt eine verkettete Liste aller Elemente mit gleichem Hashwert.
+   - Open Addressing: Bei Kollision wird der nächste freie Platz im Array gesucht (z. B. lineares Sondieren).
+3. Worst-Case O(n): Wenn alle Schlüssel in denselben Bucket hashen (schlechte Hashfunktion).`,
+        explanation: "Durchschnittlich O(1), im Worst-Case O(n)."
+    },
+
+    {
+        id: 878,
+        examLevel: "ap2",
+        pruefungsbereich: "PB4",
+        theme: "pb4-wiso",
+        topic: "PB 4: IT-Vertragsrecht (Werkvertrag vs. Dienstvertrag nach BGB)",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 8,
+        question: `⚖️ **IHK Abschlussprüfung Teil 2 (PB 4: WiSo) – IT-Vertragstypen (8 Punkte)**
+
+1. Unterschied des Schuldgegenstands zwischen Werkvertrag (§ 631 BGB) und Dienstvertrag (§ 611 BGB)?
+2. Bei welchem Vertragstyp ist eine Abnahme (§ 640 BGB) Fälligkeitsvoraussetzung?
+3. Welcher Vertragstyp liegt vor bei: a) Individualsoftware nach Pflichtenheft, b) IT-Beratung nach Stunden?`,
+        solution: `Musterlösung:
+1. Unterschied: Werkvertrag schuldet einen konkreten Erfolg (mangelfreies Werk). Dienstvertrag schuldet nur das Tätigwerden (kein Erfolgsversprechen).
+2. Abnahme: Existiert nur beim Werkvertrag; fällig mit Abnahme.
+3. Zuordnung: a) Werkvertrag (Erfolg nach Pflichtenheft geschuldet); b) Dienstvertrag (reine Stundenvergütung für Beratung).`,
+        explanation: "Werkvertrag = Erfolg; Dienstvertrag = Bemühen."
+    },
+
+    {
+        id: 879,
+        examLevel: "ap2",
+        pruefungsbereich: "PB4",
+        theme: "pb4-wiso",
+        topic: "PB 4: Die fünf Säulen der gesetzlichen Sozialversicherung in Deutschland",
+        difficulty: "standard",
+        isHard: false,
+        type: "open-text",
+        points: 8,
+        question: `⚖️ **IHK Abschlussprüfung Teil 2 (PB 4: WiSo) – Sozialversicherung (8 Punkte)**
+
+1. Nennen Sie die fünf Säulen der deutschen Sozialversicherung.
+2. Nennen Sie die jeweiligen Träger.
+3. Welche Säule wird zu 100 % allein vom Arbeitgeber getragen?`,
+        solution: `Musterlösung:
+1. & 2. Säulen und Träger:
+   - Krankenversicherung -> Krankenkassen
+   - Pflegeversicherung -> Pflegekassen
+   - Rentenversicherung -> Deutsche Rentenversicherung
+   - Arbeitslosenversicherung -> Bundesagentur für Arbeit
+   - Unfallversicherung -> Berufsgenossenschaften / Unfallkassen
+3. Alleinige Arbeitgeberfinanzierung: Die Gesetzliche Unfallversicherung (Berufsgenossenschaft).`,
+        explanation: "Unfallversicherung = 100 % Arbeitgeber."
+    },
+
+    {
+        id: 880,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "bawue-fiae",
+        topic: "PB 3 (BaWü): Algorithmus zur dynamischen Rabatt- und Skontoberechnung",
+        difficulty: "hard",
+        isHard: true,
+        type: "open-text",
+        points: 10,
+        question: `📊 **Baden-Württembergische Abschlussprüfung AP2 – Rabatt-Algorithmus (10 Punkte)**
+
+Berechnung des Rechnungsbetrags:
+- Klasse A: 10 %; ab 10.000 € additiv 5 % (15 %).
+- Klasse B: 5 %; ab 5.000 € additiv 3 % (8 %).
+- Klasse C: 0 %.
+- Bei Barzahlung/Sofortzahlung: 2 % Skonto auf den Zwischenbetrag.
+
+**Aufgabe:**
+Schreiben Sie die Funktion \`berechneRechnung(kundenKlasse, bestellwert, istSofortzahler)\` im IHK-Pseudocode.`,
+        solution: `Musterlösung:
+FUNKTION berechneRechnung(kundenKlasse, bestellwert, istSofortzahler)
+    rabatt := 0.0
+    WENN kundenKlasse == 'A' DANN
+        rabatt := WENN bestellwert >= 10000 DANN 0.15 SONST 0.10 ENDE WENN
+    SONST WENN kundenKlasse == 'B' DANN
+        rabatt := WENN bestellwert >= 5000 DANN 0.08 SONST 0.05 ENDE WENN
+    ENDE WENN
+    betrag := bestellwert * (1.0 - rabatt)
+    WENN istSofortzahler DANN betrag := betrag * 0.98 ENDE WENN
+    RÜCKGABE betrag
+ENDE FUNKTION`,
+        explanation: "Kaufmännische Rabatt- und Skontostaffelung in Pseudocode."
+    },
+
+    {
+        id: 881,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "pb3-fiae-algo",
+        topic: "PB 3: Versionskontrolle: Git Merge vs. Git Rebase",
+        difficulty: "standard",
+        isHard: false,
+        type: "standard",
+        points: 4,
+        question: "Was ist der Unterschied im Commit-Verlauf zwischen 'git merge' und 'git rebase'?",
+        options: [
+                    "'git merge' erstellt einen Merge-Commit und erhält die Historie; 'git rebase' schreibt Commits linear hinter den Ziel-Branch neu.",
+                    "'git rebase' löscht alle bisherigen Commits.",
+                    "'git merge' funktioniert nur lokal.",
+                    "Es gibt keinen Unterschied."
+        ],
+        answer: 0,
+        explanation: "Rebase erzeugt eine lineare Historie; Merge behält Verzweigungen mit Merge-Commits bei."
+    },
+
+    {
+        id: 882,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "pb2-fiae-software",
+        topic: "PB 2: Datenpersistenz (Relationale SQL vs. NoSQL Dokumenten-DB)",
+        difficulty: "standard",
+        isHard: false,
+        type: "standard",
+        points: 4,
+        question: "In welchem Szenario bietet eine NoSQL-Dokumentendatenbank (z. B. MongoDB) einen Vorteil gegenüber SQL?",
+        options: [
+                    "Bei hochgradig dynamischen, hierarchisch verschachtelten Datenstrukturen ohne starres Schema.",
+                    "Bei strengen Buchhaltungs-Transaktionen über viele verknüpfte Tabellen.",
+                    "Wenn Tabellen zwingend in 3. Normalform vorliegen müssen.",
+                    "Wenn ausschließlich Fremdschlüsselbeziehungen modelliert werden."
+        ],
+        answer: 0,
+        explanation: "Schemalose Speicherung von JSON/BSON-Dokumenten ermöglicht hohe Flexibilität bei dynamischen Daten."
+    },
+
+    {
+        id: 883,
+        examLevel: "ap2",
+        pruefungsbereich: "PB3-FIAE",
+        theme: "pb3-fiae-algo",
+        topic: "PB 3: Clean Code Grundsätze (KISS & YAGNI)",
+        difficulty: "standard",
+        isHard: false,
+        type: "standard",
+        points: 4,
+        question: "Was besagt das Clean-Code-Prinzip 'YAGNI' (You Aren't Gonna Need It)?",
+        options: [
+                    "Implementiere Features erst dann, wenn sie tatsächlich benötigt werden, und baue keine spekulativen Funktionen auf Vorrat.",
+                    "Schreibe keinen Quellcode ohne Betriebsrat-Freigabe.",
+                    "Verwende keine externen Bibliotheken.",
+                    "Lösche alle Tests vor dem Produktivgang."
+        ],
+        answer: 0,
+        explanation: "YAGNI verhindert Over-Engineering und ungenutzte Altlasten."
+    },
+
+    {
+        id: 884,
+        examLevel: "ap2",
+        pruefungsbereich: "PB4",
+        theme: "pb4-wiso",
+        topic: "PB 4: Arbeitsrecht: Tarifautonomie & Friedenspflicht",
+        difficulty: "standard",
+        isHard: false,
+        type: "standard",
+        points: 4,
+        question: "Was versteht man unter der 'Friedenspflicht' während der Laufzeit eines Tarifvertrags?",
+        options: [
+                    "Gewerkschaften und Arbeitgeberverbände dürfen bezüglich der im Tarifvertrag geregelten Punkte nicht streiken oder aussperren.",
+                    "Arbeitnehmer dürfen während der Arbeitszeit keine privaten Gespräche führen.",
+                    "Der Betriebsrat darf keine Beschwerden annehmen.",
+                    "Kündigungen sind generell verboten."
+        ],
+        answer: 0,
+        explanation: "Die Friedenspflicht schützt den Tarifvertrag vor Streiks bezüglich geregelter Punkte während der Laufzeit."
+    },
+
+    {
+        id: 885,
+        examLevel: "ap2",
+        pruefungsbereich: "PB2-FIAE",
+        theme: "bawue-fiae",
+        topic: "PB 2/WiSo (BaWü): Break-Even-Point Berechnung",
+        difficulty: "standard",
+        isHard: false,
+        type: "standard",
+        points: 4,
+        question: "Fixkosten 60.000 €/Monat. Support-Paket Verkaufspreis 250 €, variable Kosten 100 €. Wie viele Pakete müssen für den Break-Even mindestens verkauft werden?",
+        options: [
+                    "400 Pakete",
+                    "240 Pakete",
+                    "600 Pakete",
+                    "150 Pakete"
+        ],
+        answer: 0,
+        explanation: "Deckungsbeitrag = 250 € - 100 € = 150 €. BEP = 60.000 € / 150 € = 400 Pakete."
     }
+
 ];

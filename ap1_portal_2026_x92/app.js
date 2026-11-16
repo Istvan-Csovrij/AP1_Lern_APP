@@ -178,9 +178,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 localStorage.setItem("ap1_type_mode", selectedMode);
                 initQuestions(selectedMode);
                 
-                // Re-apply the current theme filter
-                const activeFilterBtn = themeFiltersContainer ? themeFiltersContainer.querySelector(".filter-btn.active") : null;
-                const currentTheme = activeFilterBtn ? activeFilterBtn.getAttribute("data-theme") : "all";
+                // Re-apply the current theme filter from active portal container
+                const activeContainer = (currentPortalMode === "ap2") ? document.getElementById("ap2-filters-container") : document.getElementById("ap1-filters-container");
+                const activeFilterBtn = activeContainer ? activeContainer.querySelector(".filter-btn.active") : null;
+                const currentTheme = activeFilterBtn ? activeFilterBtn.getAttribute("data-theme") : (currentPortalMode === "ap2" ? "ap2-all" : "all");
                 filterQuestions(currentTheme);
             });
         }
@@ -247,8 +248,14 @@ function initQuestions(typeMode) {
     let filteredStatic = [];
     if (typeMode === "open") {
         filteredStatic = pool.filter(q => q.type === "open-text");
+        if (currentPortalMode === "ap2" && filteredStatic.length === 0) {
+            filteredStatic = [...pool];
+        }
     } else if (typeMode === "standard") {
         filteredStatic = pool.filter(q => q.type !== "open-text");
+        if (currentPortalMode === "ap2" && filteredStatic.length === 0) {
+            filteredStatic = [...pool];
+        }
     } else {
         filteredStatic = [...pool];
     }
@@ -291,6 +298,9 @@ function setupThemeFilters() {
 
 // Filter questions based on category (including Favorites)
 function filterQuestions(theme) {
+    if (!theme || theme === "null" || theme === "undefined") {
+        theme = (currentPortalMode === "ap2") ? "ap2-all" : "all";
+    }
     if (theme === "favorites") {
         // Save current round if we are coming from a normal theme and have active questions
         if (currentTheme !== "favorites" && filteredQuestions.length > 0) {
@@ -675,26 +685,47 @@ function filterQuestions(theme) {
                     q.question.toLowerCase().includes("bitweise")
                 ))
             );
-        } else if (theme === "pseudocode" || theme === "coding" || theme === "pruefungsblatt" || theme === "code" || theme === "algorithmen" || theme === "checkauthority" || theme === "2d-arrays") {
+        } else if (theme === "pruefungsblatt" || theme === "checkauthority") {
+            const pool = (typeof staticQuestions !== "undefined" && Array.isArray(staticQuestions)) ? staticQuestions : questions;
+            filteredQuestions = pool.filter(q => 
+                (q.id >= 782 && q.id <= 790) ||
+                (q.topic && (
+                    q.topic.toLowerCase().includes("checkauthority") || 
+                    q.topic.toLowerCase().includes("prüfungsblatt") || 
+                    q.topic.toLowerCase().includes("pruefungsblatt") || 
+                    q.topic.toLowerCase().includes("keydata") || 
+                    q.topic.toLowerCase().includes("2d-array")
+                )) ||
+                (q.question && (
+                    q.question.toLowerCase().includes("checkauthority") || 
+                    q.question.toLowerCase().includes("keydata") || 
+                    q.question.toLowerCase().includes("zutrittsberechtigung")
+                ))
+            );
+            if (filteredQuestions.length === 0) {
+                filteredQuestions = pool.filter(q => q.theme === "pseudocode" || q.isPseudocode === true);
+            }
+        } else if (theme === "pseudocode" || theme === "coding" || theme === "code" || theme === "algorithmen" || theme === "2d-arrays") {
             const pool = (typeof staticQuestions !== "undefined" && Array.isArray(staticQuestions)) ? staticQuestions : questions;
             filteredQuestions = pool.filter(q => 
                 q.theme === "pseudocode" || 
                 q.theme === "pruefungsblatt" || 
                 q.isPseudocode === true || 
                 q.isPruefungsblatt === true || 
-                (q.id >= 770 && q.id <= 790) || 
+                (q.id >= 770 && q.id <= 795) || 
                 (q.topic && (
                     q.topic.toLowerCase().includes("pseudocode") || 
                     q.topic.toLowerCase().includes("schreibtischtest") || 
                     q.topic.toLowerCase().includes("trace-tabelle") || 
                     q.topic.toLowerCase().includes("trace tabelle") || 
                     q.topic.toLowerCase().includes("suchverfahren") || 
-                    q.topic.toLowerCase().includes("binaere suche") || 
                     q.topic.toLowerCase().includes("binäre suche") || 
+                    q.topic.toLowerCase().includes("binaere suche") || 
                     q.topic.toLowerCase().includes("bubble sort") || 
                     q.topic.toLowerCase().includes("sortier") || 
                     q.topic.toLowerCase().includes("checkauthority") || 
                     q.topic.toLowerCase().includes("prüfungsblatt") || 
+                    q.topic.toLowerCase().includes("pruefungsblatt") || 
                     q.topic.toLowerCase().includes("2d-")
                 )) || 
                 (q.question && (
@@ -704,7 +735,8 @@ function filterQuestions(theme) {
                     q.question.toLowerCase().includes("trace tabelle") || 
                     q.question.toLowerCase().includes("checkauthority") || 
                     q.question.toLowerCase().includes("keydata") || 
-                    q.question.toLowerCase().includes("prüfungsbogen")
+                    q.question.toLowerCase().includes("prüfungsbogen") || 
+                    q.question.toLowerCase().includes("pruefungsbogen")
                 ))
             );
         } else if (theme === "subnetting" || theme === "ipv4-ipv6" || theme === "subnet" || theme === "ip-adressierung") {
@@ -990,9 +1022,10 @@ function loadQuestion() {
     submitBtn.style.display = "none";
     
     if (filteredQuestions.length === 0) {
-        // Intelligent fallback: If specific difficulty or type filter resulted in 0 questions, recover pool
+        // Intelligent fallback: If specific difficulty or type filter resulted in 0 questions, recover pool from staticQuestions
         if (currentPortalMode === "ap2") {
-            const ap2Pool = (typeof questions !== "undefined" ? questions : []).filter(q => q.examLevel === "ap2" || (q.theme && (q.theme.startsWith("pb") || q.theme.startsWith("fiae"))));
+            const sourcePool = (typeof staticQuestions !== "undefined" && Array.isArray(staticQuestions)) ? staticQuestions : (typeof questions !== "undefined" ? questions : []);
+            const ap2Pool = sourcePool.filter(q => q.examLevel === "ap2" || (q.theme && (q.theme.startsWith("pb") || q.theme.startsWith("fiae"))) || q.isBawueAp2 === true || q.isBawueFiae === true);
             if (ap2Pool.length > 0) {
                 filteredQuestions = [...ap2Pool];
             }
