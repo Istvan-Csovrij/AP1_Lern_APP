@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>AP1 Prüfungstrainer - Fachinformatiker</title>
-    <link rel="stylesheet" href="style.css?v=177">
+    <link rel="stylesheet" href="style.css?v=178">
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -335,6 +335,80 @@
                 </div>
             </div>
 
+            <!-- Brücke AP1 ➔ AP2 Hub Card (Kompakt & Dünn) -->
+            <div class="card ap2-bridge-card" id="portal-ap2-center-card" style="border: 1.5px solid #6366f1; background: #ffffff; box-shadow: 0 2px 6px rgba(99, 102, 241, 0.08); border-radius: var(--radius); margin-bottom: 0.65rem; padding: 0.65rem 0.75rem;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; border-bottom: 1px solid #e0e7ff; padding-bottom: 0.25rem; gap: 0.35rem;">
+                    <h3 style="color: #4338ca; margin: 0; font-size: 0.86rem; display: flex; align-items: center; gap: 0.35rem; font-weight: 800; border: none; padding: 0;">
+                        <i class="fa-solid fa-graduation-cap" style="color: #6366f1;"></i> 🎓 AP2 Prüfungszentrum
+                    </h3>
+                    <span style="background: #ede9fe; color: #6d28d9; font-size: 0.64rem; font-weight: 800; padding: 0.12rem 0.45rem; border-radius: 999px; white-space: nowrap; flex-shrink: 0;">
+                        FIAE (80 %)
+                    </span>
+                </div>
+
+                <!-- Die 3 schriftlichen Prüfungsbereiche laut IHK FIAE Prüfungsordnung -->
+                <div style="display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.4rem;">
+                    
+                    <!-- PB 2: Planen eines Softwareproduktes -->
+                    <div class="special-mini-tile" style="background: #eef2ff; border: 1px solid #c7d2fe; border-left: 3.5px solid #6366f1; color: #312e81; padding: 0.35rem 0.55rem; cursor: pointer;" onclick="openAp2BridgeModal('pb2')" title="PB 2: Planen eines Softwareproduktes (100 Punkte | 10 % Gewichtung)">
+                        <div class="mini-tile-content" style="display: flex; flex-direction: column; gap: 0.1rem; width: 100%; white-space: normal; overflow: visible;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.3rem;">
+                                <span style="font-weight: 700; display: flex; align-items: center; gap: 0.35rem; font-size: 0.8rem;">
+                                    <i class="fa-solid fa-laptop-code" style="color: #6366f1;"></i>
+                                    <span>1. Softwareprodukt (PB 2)</span>
+                                </span>
+                                <span style="font-size: 0.66rem; background: #c7d2fe; color: #312e81; padding: 0.05rem 0.35rem; border-radius: 4px; font-weight: 800; flex-shrink: 0; white-space: nowrap;">10 %</span>
+                            </div>
+                            <span style="font-size: 0.7rem; color: #4338ca; padding-left: 1.25rem; white-space: normal; line-height: 1.25;">
+                                Planen eines Softwareproduktes
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- PB 3: Entwicklung und Umsetzung von Algorithmen -->
+                    <div class="special-mini-tile" style="background: #ecfeff; border: 1px solid #a5f3fc; border-left: 3.5px solid #06b6d4; color: #164e63; padding: 0.35rem 0.55rem; cursor: pointer;" onclick="openAp2BridgeModal('pb3')" title="PB 3: Entwicklung und Umsetzung von Algorithmen (100 Punkte | 10 % Gewichtung)">
+                        <div class="mini-tile-content" style="display: flex; flex-direction: column; gap: 0.1rem; width: 100%; white-space: normal; overflow: visible;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.3rem;">
+                                <span style="font-weight: 700; display: flex; align-items: center; gap: 0.35rem; font-size: 0.8rem;">
+                                    <i class="fa-solid fa-code" style="color: #0891b2;"></i>
+                                    <span>2. Algorithmen (PB 3)</span>
+                                </span>
+                                <span style="font-size: 0.66rem; background: #a5f3fc; color: #164e63; padding: 0.05rem 0.35rem; border-radius: 4px; font-weight: 800; flex-shrink: 0; white-space: nowrap;">10 %</span>
+                            </div>
+                            <span style="font-size: 0.7rem; color: #0891b2; padding-left: 1.25rem; white-space: normal; line-height: 1.25;">
+                                Entwicklung &amp; Umsetzung von Algorithmen
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- PB 4: Wirtschafts- und Sozialkunde -->
+                    <div class="special-mini-tile" style="background: #fdf2f8; border: 1px solid #fbcfe8; border-left: 3.5px solid #ec4899; color: #831843; padding: 0.35rem 0.55rem; cursor: pointer;" onclick="openAp2BridgeModal('pb4')" title="PB 4: Wirtschafts- und Sozialkunde (100 Punkte | 10 % Gewichtung)">
+                        <div class="mini-tile-content" style="display: flex; flex-direction: column; gap: 0.1rem; width: 100%; white-space: normal; overflow: visible;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.3rem;">
+                                <span style="font-weight: 700; display: flex; align-items: center; gap: 0.35rem; font-size: 0.8rem;">
+                                    <i class="fa-solid fa-scale-balanced" style="color: #db2777;"></i>
+                                    <span>3. WiSo (PB 4)</span>
+                                </span>
+                                <span style="font-size: 0.66rem; background: #fbcfe8; color: #831843; padding: 0.05rem 0.35rem; border-radius: 4px; font-weight: 800; flex-shrink: 0; white-space: nowrap;">10 %</span>
+                            </div>
+                            <span style="font-size: 0.7rem; color: #db2777; padding-left: 1.25rem; white-space: normal; line-height: 1.25;">
+                                Wirtschafts- &amp; Sozialkunde
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quellen-Buttons -->
+                <div style="display: flex; gap: 0.3rem; margin-bottom: 0.1rem;">
+                    <button class="btn btn-secondary" onclick="openAp2BridgeModal('files')" title="Original-Prüfungen auf deinem PC anzeigen" style="flex: 1; padding: 0.28rem 0.45rem; font-size: 0.76rem; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 600; white-space: nowrap;">
+                        <i class="fa-solid fa-folder-open" style="color: #f59e0b;"></i> BaWü AP2 (PDFs)
+                    </button>
+                    <button class="btn btn-secondary" onclick="openAp2BridgeModal('web')" title="Offizielle Web-Quellen & Standards" style="flex: 1; padding: 0.28rem 0.45rem; font-size: 0.76rem; border-radius: 5px; display: inline-flex; align-items: center; gap: 0.3rem; justify-content: center; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 600; white-space: nowrap;">
+                        <i class="fa-solid fa-globe" style="color: #3b82f6;"></i> Web-Quellen
+                    </button>
+                </div>
+            </div>
+
             <!-- Diagramm-Zeichenboard Card (Kompakt) -->
             <div class="card whiteboard-card" style="border: 1.5px solid #8b5cf6; box-shadow: 0 2px 6px rgba(139, 92, 246, 0.1); padding: 0.65rem 0.75rem;">
                 <h3 style="color: #6d28d9; margin-bottom: 0.35rem; font-size: 0.88rem; padding-bottom: 0.25rem;"><i class="fa-solid fa-pen-ruler"></i> Diagramm-Board</h3>
@@ -524,81 +598,6 @@
                     </button>
                     <button class="btn btn-full" id="simulation-mode-btn" style="background-color: #3b82f6; color: white; justify-content: center; font-weight: bold; border: none; font-size: 0.95rem; padding: 0.6rem; display: flex; align-items: center; gap: 0.5rem; width: 100%;">
                         <i class="fa-solid fa-stopwatch"></i> 90-Min.-Echtzeitsimulation
-                    </button>
-                </div>
-            </div>
-
-            
-            <!-- Brücke AP1 ➔ AP2 Hub Card (Kompakt & Dünn) -->
-            <div class="card ap2-bridge-card" id="portal-ap2-center-card" style="border: 1.5px solid #6366f1; background: #ffffff; box-shadow: 0 2px 6px rgba(99, 102, 241, 0.08); border-radius: var(--radius); margin-bottom: 0.65rem; padding: 0.65rem 0.75rem;">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; border-bottom: 1px solid #e0e7ff; padding-bottom: 0.25rem;">
-                    <h3 style="color: #4338ca; margin: 0; font-size: 0.88rem; display: flex; align-items: center; gap: 0.4rem; font-weight: 800; border: none; padding: 0;">
-                        <i class="fa-solid fa-graduation-cap" style="color: #6366f1;"></i> 🎓 AP2 FIAE Prüfungszentrum
-                    </h3>
-                    <span style="background: #ede9fe; color: #6d28d9; font-size: 0.65rem; font-weight: 800; padding: 0.12rem 0.45rem; border-radius: 999px; letter-spacing: 0.02em;">
-                        FIAE Abschluss (80 %)
-                    </span>
-                </div>
-
-                <!-- Die 3 schriftlichen Prüfungsbereiche laut IHK FIAE Prüfungsordnung -->
-                <div style="display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.4rem;">
-                    
-                    <!-- PB 2: Planen eines Softwareproduktes -->
-                    <div class="special-mini-tile" style="background: #eef2ff; border: 1px solid #c7d2fe; border-left: 3.5px solid #6366f1; color: #312e81; padding: 0.35rem 0.55rem; cursor: pointer;" onclick="openAp2BridgeModal('pb2')" title="PB 2: Planen eines Softwareproduktes (100 Punkte | 10 % Gewichtung)">
-                        <div class="mini-tile-content" style="display: flex; flex-direction: column; gap: 0.1rem; width: 100%;">
-                            <div style="display: flex; align-items: center; justify-content: space-between;">
-                                <span style="font-weight: 700; display: flex; align-items: center; gap: 0.35rem; font-size: 0.82rem;">
-                                    <i class="fa-solid fa-laptop-code" style="color: #6366f1;"></i>
-                                    <span>1. Softwareprodukt (PB 2)</span>
-                                </span>
-                                <span style="font-size: 0.66rem; background: #c7d2fe; color: #312e81; padding: 0.05rem 0.35rem; border-radius: 4px; font-weight: 800;">100 Pkt. | 10 %</span>
-                            </div>
-                            <span style="font-size: 0.7rem; color: #4338ca; padding-left: 1.25rem;">
-                                Planen eines Softwareproduktes
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- PB 3: Entwicklung und Umsetzung von Algorithmen -->
-                    <div class="special-mini-tile" style="background: #ecfeff; border: 1px solid #a5f3fc; border-left: 3.5px solid #06b6d4; color: #164e63; padding: 0.35rem 0.55rem; cursor: pointer;" onclick="openAp2BridgeModal('pb3')" title="PB 3: Entwicklung und Umsetzung von Algorithmen (100 Punkte | 10 % Gewichtung)">
-                        <div class="mini-tile-content" style="display: flex; flex-direction: column; gap: 0.1rem; width: 100%;">
-                            <div style="display: flex; align-items: center; justify-content: space-between;">
-                                <span style="font-weight: 700; display: flex; align-items: center; gap: 0.35rem; font-size: 0.82rem;">
-                                    <i class="fa-solid fa-code" style="color: #0891b2;"></i>
-                                    <span>2. Algorithmen (PB 3)</span>
-                                </span>
-                                <span style="font-size: 0.66rem; background: #a5f3fc; color: #164e63; padding: 0.05rem 0.35rem; border-radius: 4px; font-weight: 800;">100 Pkt. | 10 %</span>
-                            </div>
-                            <span style="font-size: 0.7rem; color: #0891b2; padding-left: 1.25rem;">
-                                Entwicklung &amp; Umsetzung von Algorithmen
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- PB 4: Wirtschafts- und Sozialkunde -->
-                    <div class="special-mini-tile" style="background: #fdf2f8; border: 1px solid #fbcfe8; border-left: 3.5px solid #ec4899; color: #831843; padding: 0.35rem 0.55rem; cursor: pointer;" onclick="openAp2BridgeModal('pb4')" title="PB 4: Wirtschafts- und Sozialkunde (100 Punkte | 10 % Gewichtung)">
-                        <div class="mini-tile-content" style="display: flex; flex-direction: column; gap: 0.1rem; width: 100%;">
-                            <div style="display: flex; align-items: center; justify-content: space-between;">
-                                <span style="font-weight: 700; display: flex; align-items: center; gap: 0.35rem; font-size: 0.82rem;">
-                                    <i class="fa-solid fa-scale-balanced" style="color: #db2777;"></i>
-                                    <span>3. WiSo (PB 4)</span>
-                                </span>
-                                <span style="font-size: 0.66rem; background: #fbcfe8; color: #831843; padding: 0.05rem 0.35rem; border-radius: 4px; font-weight: 800;">100 Pkt. | 10 %</span>
-                            </div>
-                            <span style="font-size: 0.7rem; color: #db2777; padding-left: 1.25rem;">
-                                Wirtschafts- &amp; Sozialkunde
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Quellen-Buttons -->
-                <div style="display: flex; gap: 0.3rem; margin-bottom: 0.1rem;">
-                    <button class="btn btn-secondary" onclick="openAp2BridgeModal('files')" title="Original-Prüfungen auf deinem PC anzeigen" style="flex: 1; padding: 0.28rem 0.45rem; font-size: 0.76rem; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 600; white-space: nowrap;">
-                        <i class="fa-solid fa-folder-open" style="color: #f59e0b;"></i> BaWü AP2 (PDFs)
-                    </button>
-                    <button class="btn btn-secondary" onclick="openAp2BridgeModal('web')" title="Offizielle Web-Quellen & Standards" style="flex: 1; padding: 0.28rem 0.45rem; font-size: 0.76rem; border-radius: 5px; display: inline-flex; align-items: center; gap: 0.3rem; justify-content: center; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 600; white-space: nowrap;">
-                        <i class="fa-solid fa-globe" style="color: #3b82f6;"></i> Web-Quellen
                     </button>
                 </div>
             </div>
@@ -895,14 +894,14 @@
                     </div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                    <a href="rechentrainer.html?topic=ipv4_special_ranges&v=177" target="_blank" class="wb-action-btn" style="color: #0369a1; border: 1px solid #bae6fd; background: #e0f2fe; text-decoration: none; padding: 0.35rem 0.75rem; border-radius: 6px; font-size: 0.85rem; display: flex; align-items: center; gap: 0.35rem; font-weight: 600;">
+                    <a href="rechentrainer.html?topic=ipv4_special_ranges&v=178" target="_blank" class="wb-action-btn" style="color: #0369a1; border: 1px solid #bae6fd; background: #e0f2fe; text-decoration: none; padding: 0.35rem 0.75rem; border-radius: 6px; font-size: 0.85rem; display: flex; align-items: center; gap: 0.35rem; font-weight: 600;">
                         <i class="fa-solid fa-up-right-from-square"></i> <span>Im neuen Tab öffnen</span>
                     </a>
                     <button id="close-rechentrainer-btn" class="wb-close-btn" style="color: #64748b; background: none; border: none; font-size: 1.8rem; cursor: pointer; line-height: 1; padding: 0 0.5rem;" title="Schließen">&times;</button>
                 </div>
             </div>
             <div style="flex: 1; width: 100%; height: 100%; overflow: hidden;">
-                <iframe src="rechentrainer.html?topic=ipv4_special_ranges&v=177" style="width: 100%; height: 100%; border: none;"></iframe>
+                <iframe src="rechentrainer.html?topic=ipv4_special_ranges&v=178" style="width: 100%; height: 100%; border: none;"></iframe>
             </div>
         </div>
     </div>
@@ -1771,14 +1770,14 @@ ORDER BY gesamtumsatz DESC;</pre>
     </div>
 
 
-    <script src="diagrams.js?v=177"></script>
-    <script src="exam_data.js?v=177"></script>
-    <script src="questions.js?v=177"></script>
-    <script src="generator.js?v=177"></script>
-    <script src="ap2_bridge.js?v=177"></script>
-    <script src="ap2_plan.js?v=177"></script>
-    <script src="exam_attachments.js?v=177"></script>
-    <script src="app.js?v=177"></script>
+    <script src="diagrams.js?v=178"></script>
+    <script src="exam_data.js?v=178"></script>
+    <script src="questions.js?v=178"></script>
+    <script src="generator.js?v=178"></script>
+    <script src="ap2_bridge.js?v=178"></script>
+    <script src="ap2_plan.js?v=178"></script>
+    <script src="exam_attachments.js?v=178"></script>
+    <script src="app.js?v=178"></script>
 
     <!-- PIN Sicherheits-Gatekeeper -->
     <script>

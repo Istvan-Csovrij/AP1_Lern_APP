@@ -3496,3 +3496,24 @@ body.theme-slate footer {
     border-top-color: #cbd5e1 !important;
 }
 
+/* =====================================================================
+ * Symmetrisches 3-Spalten-Layout & Volltext in AP2-Hub-Karten
+ * ===================================================================== */
+@media (min-width: 1201px) {
+    .container {
+        max-width: 1480px;
+        grid-template-columns: 300px minmax(0, 1fr) 300px;
+    }
+}
+
+.sidebar .card:last-child {
+    margin-bottom: 0;
+}
+
+#portal-ap2-center-card .special-mini-tile .mini-tile-content {
+    white-space: normal;
+    overflow: visible;
+    align-items: stretch;
+}
+
+
