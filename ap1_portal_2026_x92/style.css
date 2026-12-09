@@ -3445,3 +3445,54 @@ body.portal-mode-ap2 #main-header {
         font-size: 0.62rem;
     }
 }
+
+/* =====================================================================
+ * Augenschonender Hintergrund-Switcher (Dunkel / Mittel / Hell)
+ * ===================================================================== */
+body.theme-dimmed {
+    background: linear-gradient(180deg, #1e293b 0%, #172033 100%) !important;
+}
+
+body.theme-dimmed .card {
+    background: #e6ecf4 !important;
+    border-color: #94a3b8 !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28) !important;
+}
+
+body.theme-dimmed .select-input,
+body.theme-dimmed textarea,
+body.theme-dimmed input[type="text"],
+body.theme-dimmed input[type="number"] {
+    background-color: #f1f5f9 !important;
+    border-color: #94a3b8 !important;
+}
+
+body.theme-dimmed .whiteboard-body {
+    background: #e6ecf4 !important;
+}
+
+body.theme-dimmed footer {
+    background-color: #0f172a !important;
+    color: #cbd5e1 !important;
+    border-top-color: #334155 !important;
+}
+
+body.theme-slate {
+    background: linear-gradient(180deg, #cbd5e1 0%, #bfcad8 100%) !important;
+}
+
+body.theme-slate .card {
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+}
+
+body.theme-slate .whiteboard-body {
+    background: #f1f5f9 !important;
+}
+
+body.theme-slate footer {
+    background-color: #e2e8f0 !important;
+    color: #475569 !important;
+    border-top-color: #cbd5e1 !important;
+}
+

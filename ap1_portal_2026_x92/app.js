@@ -4019,8 +4019,8 @@ function switchPortalMode(mode) {
     } else {
         if (headerTitle) headerTitle.innerHTML = `<i class="fa-solid fa-graduation-cap"></i> AP2 Abschlussprüfungs-Portal (FIAE)`;
         if (headerSubtitle) headerSubtitle.textContent = `Fachinformatiker Anwendungsentwicklung • Abschlussprüfung Teil 2 (80 % Gesamtnote: PB 2 Planen eines Softwareproduktes 10%, PB 3 Entwicklung von Algorithmen 10%, PB 4 WiSo 10%, Projektarbeit 50%)`;
-        if (headerExamBtnText) headerExamBtnText.innerHTML = `📁 53 BaWü Original-Abschlussprüfungen (AP2) anzeigen`;
-        if (headerExamBtn) headerExamBtn.title = "Katalog aller 53 BaWü AP2 Originalprüfungen öffnen";
+        if (headerExamBtnText) headerExamBtnText.innerHTML = `📁 BaWü Original-Abschlussprüfungen (AP2 FIAE) anzeigen`;
+        if (headerExamBtn) headerExamBtn.title = "Katalog der BaWü AP2 FIAE Originalprüfungen öffnen";
     }
     
     // Toggle Filter Containers
@@ -4039,13 +4039,17 @@ function switchPortalMode(mode) {
     // Toggle Sidebar Special Exercises
     const specialExercisesAp1 = document.getElementById("special-exercises-card");
     const specialExercisesAp2 = document.getElementById("special-exercises-ap2-card");
-    if (specialExercisesAp1 && specialExercisesAp2) {
-        if (mode === "ap1") {
-            specialExercisesAp1.style.display = "block";
-            specialExercisesAp2.style.display = "none";
-        } else {
-            specialExercisesAp1.style.display = "none";
-            specialExercisesAp2.style.display = "block";
+    const ap2PlanCard = document.getElementById("ap2-lernplan-sidebar-card");
+    if (specialExercisesAp1) {
+        specialExercisesAp1.style.display = (mode === "ap1") ? "block" : "none";
+    }
+    if (specialExercisesAp2) {
+        specialExercisesAp2.style.display = (mode === "ap2") ? "block" : "none";
+    }
+    if (ap2PlanCard) {
+        ap2PlanCard.style.display = (mode === "ap2") ? "block" : "none";
+        if (mode === "ap2" && typeof updateAp2PlanSidebarCard === "function") {
+            updateAp2PlanSidebarCard();
         }
     }
     
@@ -4087,3 +4091,57 @@ function handleHeaderExamButtonClick() {
     }
 }
 window.handleHeaderExamButtonClick = handleHeaderExamButtonClick;
+
+// =====================================================================
+// Augenschonender Hintergrund-Switcher (Dunkel / Mittel / Hell)
+// =====================================================================
+const BG_THEME_ORDER = ["dimmed", "slate", "light"];
+const BG_THEME_LABELS = {
+    dimmed: "🌙 Hintergrund: Dunkel",
+    slate: "🌥️ Hintergrund: Mittel",
+    light: "☀️ Hintergrund: Hell"
+};
+
+function applyBackgroundTheme(theme) {
+    const validTheme = BG_THEME_ORDER.includes(theme) ? theme : "dimmed";
+    if (document.body && document.body.classList) {
+        BG_THEME_ORDER.forEach(t => document.body.classList.remove("theme-" + t));
+        document.body.classList.add("theme-" + validTheme);
+    }
+    try {
+        localStorage.setItem("portal_bg_theme", validTheme);
+    } catch (e) {
+        // Ignore storage errors
+    }
+    const labelEl = document.getElementById("bg-theme-label");
+    if (labelEl) {
+        labelEl.textContent = BG_THEME_LABELS[validTheme];
+    }
+}
+
+function cycleBackgroundTheme() {
+    let current = "dimmed";
+    try {
+        current = localStorage.getItem("portal_bg_theme") || "dimmed";
+    } catch (e) {
+        current = "dimmed";
+    }
+    const idx = BG_THEME_ORDER.indexOf(current);
+    const next = BG_THEME_ORDER[(idx + 1) % BG_THEME_ORDER.length];
+    applyBackgroundTheme(next);
+}
+
+if (typeof document !== "undefined") {
+    document.addEventListener("DOMContentLoaded", function () {
+        let savedTheme = "dimmed";
+        try {
+            savedTheme = localStorage.getItem("portal_bg_theme") || "dimmed";
+        } catch (e) {
+            savedTheme = "dimmed";
+        }
+        applyBackgroundTheme(savedTheme);
+    });
+}
+
+window.applyBackgroundTheme = applyBackgroundTheme;
+window.cycleBackgroundTheme = cycleBackgroundTheme;
