@@ -535,6 +535,8 @@ function switchAp2Tab(tabId) {
     // If local files tab, render file list
     if (tabId === "files") {
         renderAp2FilesList();
+    } else if (tabId === "lernplan" && typeof renderAp2Lernplan === "function") {
+        renderAp2Lernplan();
     }
 }
 
@@ -726,3 +728,349 @@ function switchAp2SubTab(section, mode) {
     }
 }
 window.switchAp2SubTab = switchAp2SubTab;
+
+// ==========================================================================
+// INTERAKTIVER AP2 FIAE 8-WOCHEN-LERNPLAN (1,5 - 2 STD./TAG • ABHAKBAR)
+// ==========================================================================
+const AP2_LERNPLAN_STORAGE_KEY = "ap2_fiae_lernplan_done_v1";
+let ap2LernplanWeekFilter = "all";
+
+const AP2_LERNPLAN_WEEKS = [
+    {
+        week: 1,
+        title: "Woche 1 – PB 2 Fundament: Datenmodellierung & UML-Klassendiagramme",
+        goal: "Sichere Punkte bei den Klassikern der Softwareplanung: ERD, 3. Normalform und UML-Klassendiagramme.",
+        color: "#4f46e5",
+        bg: "#eef2ff",
+        days: [
+            { id: "w1_d1", day: "Tag 1", time: "1,5–2 h", pb: "PB 2", title: "ERD & Beziehungen (1:1, 1:n, n:m)", desc: "Kardinalitäten (Chen & Krähenfuß), Auflösung von n:m über Zwischentabellen, PK & FK sicher festlegen.", action: { type: "theme", target: "fiae-diagrams", label: "Diagramme üben" } },
+            { id: "w1_d2", day: "Tag 2", time: "1,5–2 h", pb: "PB 2", title: "Datenbank-Normalisierung (1NF → 2NF → 3NF)", desc: "Unnormalisierte Belege/CSVs schrittweise in die 3NF überführen und Anomalien (Einfüge-, Änderungs-, Löschanomalie) begründen.", action: { type: "theme", target: "pb2-fiae-software", label: "PB 2 üben" } },
+            { id: "w1_d3", day: "Tag 3", time: "1,5–2 h", pb: "PB 2", title: "UML-Klassendiagramm (Grundlagen)", desc: "Sichtbarkeiten (+, -, #), Attribute, Methoden, Datentypen, abstrakte Klassen und Interfaces.", action: { type: "theme", target: "fiae-diagrams", label: "UML üben" } },
+            { id: "w1_d4", day: "Tag 4", time: "1,5–2 h", pb: "PB 2", title: "UML-Klassendiagramm (Beziehungen & Multiplizitäten)", desc: "Assoziation vs. Aggregation vs. Komposition, Vererbung (Generalisierung) & Realisierung auf Papier/Zeichenboard zeichnen.", action: { type: "theme", target: "fiae-diagrams", label: "UML üben" } },
+            { id: "w1_d5", day: "Tag 5", time: "1,5–2 h", pb: "PB 2", title: "Praxis-Transfer PB 2 (2 Aufgaben unter Zeitdruck)", desc: "Je 25 Min. für ein komplettes Datenmodell + Klassendiagramm, anschließend genau gegen die Musterlösung abgleichen.", action: { type: "tab", target: "pb2", label: "PB 2 Leitfaden" } }
+        ]
+    },
+    {
+        week: 2,
+        title: "Woche 2 – PB 2 Architektur, UML-Verhalten, Design Patterns & Scrum",
+        goal: "Verhaltensdiagramme, Entwurfsmuster, REST/JWT, OWASP-Security und agiles Projektmanagement beherrschen.",
+        color: "#6366f1",
+        bg: "#f5f3ff",
+        days: [
+            { id: "w2_d1", day: "Tag 6", time: "1,5–2 h", pb: "PB 2", title: "UML Use-Case- & Aktivitätsdiagramm", desc: "Akteure, Systemgrenze, <<include>> vs. <<extend>>, Swimlanes, Entscheidungsrauten & Parallelisierung.", action: { type: "theme", target: "fiae-diagrams", label: "Diagramme üben" } },
+            { id: "w2_d2", day: "Tag 7", time: "1,5–2 h", pb: "PB 2", title: "UML Sequenz- & Zustandsdiagramm", desc: "Lebenslinien, synchrone/asynchrone Nachrichten, Rückgabepfeile, Interaktionsrahmen (alt, opt, loop) & Guards.", action: { type: "theme", target: "fiae-diagrams", label: "Diagramme üben" } },
+            { id: "w2_d3", day: "Tag 8", time: "1,5–2 h", pb: "PB 2", title: "Entwurfsmuster (Design Patterns) & Architektur", desc: "Singleton, Factory, Observer, Strategy, MVC, 3-Tier-Architektur und Microservices vs. Monolith.", action: { type: "theme", target: "pb2-fiae-software", label: "PB 2 üben" } },
+            { id: "w2_d4", day: "Tag 9", time: "1,5–2 h", pb: "PB 2", title: "REST-APIs, JSON, JWT, OWASP Top 10 & DSGVO", desc: "HTTP-Methoden & Statuscodes, JWT-Aufbau (Header.Payload.Signature), SQL-Injection/XSS/CSRF-Schutz, TOMs.", action: { type: "theme", target: "pb2-fiae-software", label: "PB 2 üben" } },
+            { id: "w2_d5", day: "Tag 10", time: "1,5–2 h", pb: "PB 2", title: "Lasten-/Pflichtenheft, Scrum & Netzplantechnik", desc: "Scrum-Rollen, Artefakte, Events, User Stories, Definition of Done sowie kritischer Pfad & Pufferzeiten.", action: { type: "theme", target: "pb2-fiae-software", label: "PB 2 üben" } }
+        ]
+    },
+    {
+        week: 3,
+        title: "Woche 3 – PB 3 Algorithmen-Kern: Pseudocode, Schleifen & 2D-Arrays",
+        goal: "Code fehlerfrei tracen, Schreibtischtests sauber ausfüllen und eigene Algorithmen nach IHK-Standard schreiben.",
+        color: "#0891b2",
+        bg: "#ecfeff",
+        days: [
+            { id: "w3_d1", day: "Tag 11", time: "1,5–2 h", pb: "PB 3", title: "Schreibtischtests & Trace-Tabellen", desc: "Variablenwerte spaltenweise protokollieren, Schleifenbedingungen & Off-by-One-Fallen sicher erkennen.", action: { type: "theme", target: "pb3-fiae-algo", label: "PB 3 üben" } },
+            { id: "w3_d2", day: "Tag 12", time: "1,5–2 h", pb: "PB 3", title: "Pseudocode schreiben (Kontrollstrukturen)", desc: "FÜR, SOLANGE, WENN-DANN-SONST, Funktionen mit Parametern & RÜCKGABE, Rabatt- und Validierungslogik.", action: { type: "theme", target: "pb3-fiae-algo", label: "PB 3 üben" } },
+            { id: "w3_d3", day: "Tag 13", time: "1,5–2 h", pb: "PB 3", title: "2D-Arrays & Matrizen (verschachtelte Schleifen)", desc: "Zeilen-/Spaltenindizes [i][j], Suche in 2D-Tabellen, vorzeitiger Schleifenabbruch zur Performance-Optimierung.", action: { type: "theme", target: "pb3-fiae-algo", label: "PB 3 üben" } },
+            { id: "w3_d4", day: "Tag 14", time: "1,5–2 h", pb: "PB 3", title: "Such- & Sortieralgorithmen + O-Notation", desc: "Lineare vs. Binäre Suche (sortiertes Array!), Bubble/Selection/Insertion Sort & Laufzeiten O(1), O(log n), O(n), O(n²).", action: { type: "theme", target: "pb3-fiae-algo", label: "PB 3 üben" } },
+            { id: "w3_d5", day: "Tag 15", time: "1,5–2 h", pb: "PB 3", title: "Debugging & Code-Analyse", desc: "Typische IHK-Logikfehler aufspüren (Endlosschleifen, IndexOutOfBounds, = vs. ==, fehlender Null-Check).", action: { type: "tab", target: "pb3", label: "PB 3 Leitfaden" } }
+        ]
+    },
+    {
+        week: 4,
+        title: "Woche 4 – PB 3 SQL, Software-Testing, SOLID & Clean Code",
+        goal: "Mehrstufige SQL-Abfragen, Black-/White-Box-Testverfahren und saubere OOP-Prinzipien sicher anwenden.",
+        color: "#0e7490",
+        bg: "#f0fdfa",
+        days: [
+            { id: "w4_d1", day: "Tag 16", time: "1,5–2 h", pb: "PB 3", title: "SQL Grundlagen & JOINs", desc: "SELECT, WHERE, IS NULL, ORDER BY, INNER/LEFT/RIGHT JOIN, Tabellen-Aliase sowie INSERT/UPDATE/DELETE.", action: { type: "theme", target: "pb3-fiae-algo", label: "SQL & PB 3" } },
+            { id: "w4_d2", day: "Tag 17", time: "1,5–2 h", pb: "PB 3", title: "Komplexes SQL (GROUP BY, HAVING, Subqueries)", desc: "Aggregatfunktionen (COUNT, SUM, AVG, MIN, MAX), GROUP BY vs. HAVING, verschachtelte Unterabfragen & ACID.", action: { type: "theme", target: "pb3-fiae-algo", label: "SQL & PB 3" } },
+            { id: "w4_d3", day: "Tag 18", time: "1,5–2 h", pb: "PB 3", title: "Black-Box-Testing (Äquivalenzklassen & Grenzwerte)", desc: "Gültige & ungültige Äquivalenzklassen bestimmen, exakte Grenzwerte (±1) ableiten & Entscheidungstabellen bauen.", action: { type: "theme", target: "fiae-testing", label: "Testing üben" } },
+            { id: "w4_d4", day: "Tag 19", time: "1,5–2 h", pb: "PB 3", title: "White-Box-Testing, McCabe & Unit-Tests", desc: "C0/C1/C2-Überdeckung, zyklomatische Komplexität v(G) nach McCabe berechnen, Arrange-Act-Assert & Mocking.", action: { type: "theme", target: "fiae-testing", label: "Testing üben" } },
+            { id: "w4_d5", day: "Tag 20", time: "1,5–2 h", pb: "PB 3", title: "OOP, SOLID, Clean Code & Git", desc: "Polymorphie, Dependency Injection, SOLID, KISS/DRY/YAGNI, git merge vs. git rebase und CI/CD-Grundlagen.", action: { type: "theme", target: "fiae-testing", label: "Clean Code" } }
+        ]
+    },
+    {
+        week: 5,
+        title: "Woche 5 – PB 4 WiSo komplett (Sichere Punkte in 60 Minuten)",
+        goal: "WiSo gezielt auf 80–95 Punkte bringen – die berechenbarsten Punkte der gesamten AP2.",
+        color: "#db2777",
+        bg: "#fdf2f8",
+        days: [
+            { id: "w5_d1", day: "Tag 21", time: "1,5–2 h", pb: "PB 4", title: "Ausbildungsvertrag & Arbeitsrecht", desc: "BBiG (Probezeit, Kündigung, Pflichten), Arbeitszeitgesetz (ArbZG), BUrlG, Entgeltfortzahlung, JArbSchG.", action: { type: "theme", target: "pb4-wiso", label: "WiSo üben" } },
+            { id: "w5_d2", day: "Tag 22", time: "1,5–2 h", pb: "PB 4", title: "Kündigungsschutz (KSchG) & Betriebsrat (BetrVG)", desc: "Wartezeit, Sozialauswahl, Abmahnung, Mitbestimmung vs. Anhörung, JAV, Tarifautonomie & Friedenspflicht.", action: { type: "theme", target: "pb4-wiso", label: "WiSo üben" } },
+            { id: "w5_d3", day: "Tag 23", time: "1,5–2 h", pb: "PB 4", title: "Sozialversicherungen & Gehaltsabrechnung", desc: "Die 5 Säulen (KV, PV, RV, AV, UV – Finanzierung & Träger), Brutto-Netto-Abzüge, Steuerklassen.", action: { type: "theme", target: "pb4-wiso", label: "WiSo üben" } },
+            { id: "w5_d4", day: "Tag 24", time: "1,5–2 h", pb: "PB 4", title: "BGB Vertrags- & Kaufrecht (Mängelrechte)", desc: "Geschäftsfähigkeit, Werk- vs. Dienstvertrag, Sachmängelhaftung (§§ 437/439 BGB), Lieferverzug & § 377 HGB.", action: { type: "theme", target: "pb4-wiso", label: "WiSo üben" } },
+            { id: "w5_d5", day: "Tag 25", time: "1,5–2 h", pb: "PB 4", title: "Unternehmensformen, Marktformen & PB-4-Check", desc: "GmbH, UG, AG, OHG, KG (Haftung & Kapital), Monopol/Oligopol/Polypol + erste PB-4-Gesamtübung.", action: { type: "exam", target: "exam_ap2_3", label: "AP2-3 WiSo öffnen" } }
+        ]
+    },
+    {
+        week: 6,
+        title: "Woche 6 – BaWü-Spezial, Kalkulation & Originalprüfungen (FA 234)",
+        goal: "Typische Baden-Württemberg-Aufgaben (Kunden-ABC, Amortisation, SolarTech FA 234 & PDF-Archiv) meistern.",
+        color: "#d97706",
+        bg: "#fffbeb",
+        days: [
+            { id: "w6_d1", day: "Tag 26", time: "1,5–2 h", pb: "BaWü", title: "Deckungsbeitrag, Break-Even & Amortisation", desc: "Fixe vs. variable Kosten, BEP-Berechnung, Amortisationsdauer, ROI, Make-or-Buy & gewichtete Nutzwertanalyse.", action: { type: "theme", target: "bawue-fiae", label: "BaWü üben" } },
+            { id: "w6_d2", day: "Tag 27", time: "1,5–2 h", pb: "BaWü", title: "Kunden-ABC-Analyse & Projektkalkulation", desc: "Pareto-Prinzip (80/20), Function-Point-/Aufwandschätzung, Stundensatzkalkulation & Rabatt-/Skonto-Staffeln.", action: { type: "theme", target: "bawue-fiae", label: "BaWü üben" } },
+            { id: "w6_d3", day: "Tag 28", time: "1,5–2 h", pb: "BaWü", title: "Original BaWü W22/23 FA 234 (Teil 1: OOP & VLSM)", desc: "SolarTech & EcoPower GmbH – Aufgabe 1 (Softwarearchitektur) & Aufgabe 2 (VLSM Anlage 3) bearbeiten.", action: { type: "exam", target: "exam_24", label: "FA 234 starten" } },
+            { id: "w6_d4", day: "Tag 29", time: "1,5–2 h", pb: "BaWü", title: "Original BaWü W22/23 FA 234 (Teil 2: Kalkulation & NWA)", desc: "Aufgabe 3 (Anlagen 4–6) fertigstellen und komplett gegen die Musterlösung im Portal auswerten.", action: { type: "exam", target: "exam_24", label: "FA 234 starten" } },
+            { id: "w6_d5", day: "Tag 30", time: "1,5–2 h", pb: "BaWü", title: "Original-PDFs 2023–2024/25 durcharbeiten", desc: "Aus den 53 BaWü-Originalprüfungen eine aktuelle PB 2- oder PB 3-Klausur (S24 / W24-25) bearbeiten.", action: { type: "tab", target: "files", label: "53 PDFs öffnen" } }
+        ]
+    },
+    {
+        week: 7,
+        title: "Woche 7 – Echtzeit-Prüfungssimulationen (90-Min.-Modus)",
+        goal: "Prüfungsroutine und Zeitmanagement (0,9 Min. pro Punkt) unter realen Bedingungen aufbauen.",
+        color: "#059669",
+        bg: "#ecfdf5",
+        days: [
+            { id: "w7_d1", day: "Tag 31", time: "2 h", pb: "Simulation", title: "90-Min.-Simulation: PB 2 Softwareprodukt (100 Pkt.)", desc: "AP2-1 komplett im Echtzeitmodus durchziehen und anschließend ehrlich im Korrekturrand bewerten.", action: { type: "exam-sim", target: "exam_ap2_1", label: "AP2-1 Simulation" } },
+            { id: "w7_d2", day: "Tag 32", time: "2 h", pb: "Simulation", title: "90-Min.-Simulation: PB 3 Algorithmen (100 Pkt.)", desc: "AP2-2 komplett unter Zeitdruck schreiben, Trace-Tabellen & SQL-Lösungen genau vergleichen.", action: { type: "exam-sim", target: "exam_ap2_2", label: "AP2-2 Simulation" } },
+            { id: "w7_d3", day: "Tag 33", time: "1,5 h", pb: "Simulation", title: "60-Min.-Simulation: PB 4 WiSo (100 Pkt.)", desc: "AP2-3 zügig bearbeiten und fehlende Paragraphen/Begriffe direkt auf die Lernliste schreiben.", action: { type: "exam-sim", target: "exam_ap2_3", label: "AP2-3 Simulation" } },
+            { id: "w7_d4", day: "Tag 34", time: "2 h", pb: "Simulation", title: "Ganzheitliche FIAE-Simulation I (Sommer 2024)", desc: "AP2-4 (E-Commerce & Microservices) komplett absolvieren und Musterlösung auswerten.", action: { type: "exam-sim", target: "exam_ap2_4", label: "AP2-4 Simulation" } },
+            { id: "w7_d5", day: "Tag 35", time: "2 h", pb: "Simulation", title: "Ganzheitliche FIAE-Simulation II (Winter 2024/25)", desc: "AP2-5 (IoT-Flottenmanagement & Cloud) schreiben + die 3 schwächsten Themen für Woche 8 notieren.", action: { type: "exam-sim", target: "exam_ap2_5", label: "AP2-5 Simulation" } }
+        ]
+    },
+    {
+        week: 8,
+        title: "Woche 8 – Generalprobe, Projektarbeit (50 %) & Feinschliff",
+        goal: "Letzte Lücken schließen, Projektarbeit/Fachgespräch absichern und entspannt in die Prüfung starten.",
+        color: "#7c3aed",
+        bg: "#f5f3ff",
+        days: [
+            { id: "w8_d1", day: "Tag 36", time: "1,5–2 h", pb: "Feinschliff", title: "Gezielter Schwachstellen-Drill & Merkliste", desc: "Alle mit ⭐ markierten Fragen sowie die 2 schwächsten Themenbereiche aus Woche 7 gezielt knacken.", action: { type: "theme", target: "favorites", label: "Merkliste öffnen" } },
+            { id: "w8_d2", day: "Tag 37", time: "1,5–2 h", pb: "Generalprobe", title: "Dynamische AP2-Zufallsprüfung (100 Pkt.)", desc: "Letzte komplette Generalprobe mit zufällig gemischten AP2-Aufgaben aus allen Bereichen.", action: { type: "exam", target: "exam_random", label: "Zufallsprüfung" } },
+            { id: "w8_d3", day: "Tag 38", time: "1,5–2 h", pb: "Projekt 50%", title: "Projektarbeit & Dokumentation (IHK-Check)", desc: "Doku prüfen: Ist-/Soll-Analyse, Wirtschaftlichkeit/Amortisation, Zeitplan Soll-Ist, Testprotokoll, Quellcode, Glossar.", action: { type: "theme", target: "ap2-all", label: "AP2 Mix üben" } },
+            { id: "w8_d4", day: "Tag 39", time: "1,5–2 h", pb: "Projekt 50%", title: "Präsentation (15 Min.) & Fachgespräch (15 Min.)", desc: "Typische Prüferfragen laut üben: Architekturentscheidung, DB-Normalisierung, Testing, Sicherheit/DSGVO, Wirtschaftlichkeit.", action: { type: "theme", target: "ap2-all", label: "AP2 Mix üben" } },
+            { id: "w8_d5", day: "Tag 40", time: "max. 45 Min.", pb: "Prüfung", title: "Tag vor der Prüfung: Ruhe & Checkliste", desc: "Kein neuer Stoff! Nur Formelzettel überfliegen, Material packen (Ausweis, Einladung, Taschenrechner, Lineal, 2 Stifte), früh schlafen.", action: null }
+        ]
+    }
+];
+
+function getAp2LernplanDoneSet() {
+    try {
+        const raw = localStorage.getItem(AP2_LERNPLAN_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+    } catch (e) {
+        return new Set();
+    }
+}
+
+function saveAp2LernplanDoneSet(doneSet) {
+    try {
+        localStorage.setItem(AP2_LERNPLAN_STORAGE_KEY, JSON.stringify(Array.from(doneSet)));
+    } catch (e) {
+        console.warn("Could not save AP2 Lernplan progress:", e);
+    }
+}
+
+function toggleAp2LernplanItem(itemId) {
+    const doneSet = getAp2LernplanDoneSet();
+    if (doneSet.has(itemId)) {
+        doneSet.delete(itemId);
+    } else {
+        doneSet.add(itemId);
+    }
+    saveAp2LernplanDoneSet(doneSet);
+    renderAp2Lernplan();
+}
+
+function filterAp2LernplanWeek(weekVal) {
+    ap2LernplanWeekFilter = weekVal;
+    renderAp2Lernplan();
+}
+
+function resetAp2Lernplan() {
+    if (!confirm("Möchtest du alle abgehakten Lerntage im AP2 8-Wochen-Lernplan zurücksetzen?")) return;
+    localStorage.removeItem(AP2_LERNPLAN_STORAGE_KEY);
+    renderAp2Lernplan();
+}
+
+function launchAp2LernplanAction(type, target) {
+    if (type === "tab") {
+        switchAp2Tab(target);
+        return;
+    }
+    closeAp2BridgeModal();
+    if (typeof currentPortalMode !== "undefined" && currentPortalMode !== "ap2" && typeof switchPortalMode === "function") {
+        switchPortalMode("ap2");
+    }
+    if (type === "theme") {
+        if (typeof filterQuestions === "function") {
+            const ap2Container = document.getElementById("ap2-filters-container");
+            if (ap2Container) {
+                ap2Container.querySelectorAll(".filter-btn").forEach(b => {
+                    b.classList.toggle("active", b.getAttribute("data-theme") === target);
+                });
+            }
+            filterQuestions(target);
+        }
+    } else if (type === "exam") {
+        if (typeof startExamMode === "function") {
+            startExamMode(false, target);
+        }
+    } else if (type === "exam-sim") {
+        if (typeof startExamMode === "function") {
+            startExamMode(true, target);
+        }
+    }
+}
+
+function printAp2Lernplan() {
+    const doneSet = getAp2LernplanDoneSet();
+    let html = `<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>AP2 FIAE 8-Wochen-Lernplan</title>
+        <style>
+            body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a; margin: 24px; line-height: 1.45; }
+            h1 { color: #4c1d95; margin-bottom: 4px; }
+            .meta { color: #475569; font-size: 0.9rem; margin-bottom: 18px; }
+            .week { margin-bottom: 20px; page-break-inside: avoid; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 14px; }
+            .week h2 { margin: 0 0 4px 0; font-size: 1.05rem; color: #1e293b; }
+            .goal { font-size: 0.85rem; color: #475569; margin: 0 0 10px 0; font-style: italic; }
+            table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+            th, td { border-top: 1px solid #e2e8f0; padding: 6px 8px; text-align: left; vertical-align: top; }
+            .box { font-size: 1.05rem; }
+        </style></head><body>
+        <h1>🎓 AP2 FIAE – 8-Wochen-Lernplan (1,5–2 Std./Tag)</h1>
+        <div class="meta">Fachinformatiker Anwendungsentwicklung (IHK / BaWü FA 234) • PB 2 (10 %) • PB 3 (10 %) • PB 4 WiSo (10 %) • Projektarbeit (50 %)</div>`;
+
+    AP2_LERNPLAN_WEEKS.forEach(w => {
+        html += `<div class="week"><h2>${w.title}</h2><p class="goal">${w.goal}</p><table>`;
+        w.days.forEach(d => {
+            const mark = doneSet.has(d.id) ? "☑" : "☐";
+            html += `<tr><td class="box" style="width:24px;">${mark}</td><td style="width:62px;font-weight:700;">${d.day}</td><td style="width:74px;color:#475569;">${d.pb}</td><td><strong>${d.title}</strong><br><span style="color:#475569;">${d.desc}</span></td><td style="width:65px;white-space:nowrap;">${d.time}</td></tr>`;
+        });
+        html += `</table></div>`;
+    });
+    html += `<script>window.print();<\/script></body></html>`;
+    const win = window.open("", "_blank");
+    if (win) {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+    }
+}
+
+function renderAp2Lernplan() {
+    const container = document.getElementById("ap2-lernplan-container");
+    if (!container) return;
+
+    const doneSet = getAp2LernplanDoneSet();
+    const totalDays = AP2_LERNPLAN_WEEKS.reduce((acc, w) => acc + w.days.length, 0);
+    const doneDays = AP2_LERNPLAN_WEEKS.reduce((acc, w) => acc + w.days.filter(d => doneSet.has(d.id)).length, 0);
+    const percent = totalDays > 0 ? Math.round((doneDays / totalDays) * 100) : 0;
+
+    const weekPillsHtml = [
+        `<button type="button" onclick="filterAp2LernplanWeek('all')" style="padding: 0.35rem 0.7rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; border: 1px solid ${ap2LernplanWeekFilter === 'all' ? '#7c3aed' : '#cbd5e1'}; background: ${ap2LernplanWeekFilter === 'all' ? '#7c3aed' : '#ffffff'}; color: ${ap2LernplanWeekFilter === 'all' ? '#ffffff' : '#334155'};">Alle 8 Wochen</button>`,
+        ...AP2_LERNPLAN_WEEKS.map(w => {
+            const wDone = w.days.filter(d => doneSet.has(d.id)).length;
+            const active = String(ap2LernplanWeekFilter) === String(w.week);
+            const allDone = wDone === w.days.length;
+            return `<button type="button" onclick="filterAp2LernplanWeek('${w.week}')" style="padding: 0.35rem 0.7rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; border: 1px solid ${active ? w.color : (allDone ? '#10b981' : '#cbd5e1')}; background: ${active ? w.color : (allDone ? '#ecfdf5' : '#ffffff')}; color: ${active ? '#ffffff' : (allDone ? '#065f46' : '#334155')};">${allDone ? '✓ ' : ''}Woche ${w.week} (${wDone}/${w.days.length})</button>`;
+        })
+    ].join("");
+
+    const visibleWeeks = ap2LernplanWeekFilter === "all"
+        ? AP2_LERNPLAN_WEEKS
+        : AP2_LERNPLAN_WEEKS.filter(w => String(w.week) === String(ap2LernplanWeekFilter));
+
+    const weeksHtml = visibleWeeks.map(w => {
+        const wDone = w.days.filter(d => doneSet.has(d.id)).length;
+        const wPct = Math.round((wDone / w.days.length) * 100);
+        const daysHtml = w.days.map(d => {
+            const isDone = doneSet.has(d.id);
+            const actionBtn = d.action
+                ? `<button type="button" onclick="launchAp2LernplanAction('${d.action.type}', '${d.action.target}')" style="padding: 0.32rem 0.65rem; border-radius: 6px; border: 1px solid ${w.color}; background: #ffffff; color: ${w.color}; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 0.3rem;">${d.action.label} <i class="fa-solid fa-arrow-right"></i></button>`
+                : "";
+            return `
+                <div style="display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.75rem 0.9rem; border-top: 1px solid #e2e8f0; background: ${isDone ? '#f0fdf4' : '#ffffff'}; transition: background 0.15s;">
+                    <input type="checkbox" id="lp-${d.id}" ${isDone ? 'checked' : ''} onchange="toggleAp2LernplanItem('${d.id}')" style="width: 19px; height: 19px; margin-top: 2px; accent-color: #10b981; cursor: pointer; flex-shrink: 0;">
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.2rem;">
+                            <span style="font-size: 0.75rem; font-weight: 800; padding: 0.12rem 0.45rem; border-radius: 4px; background: ${w.bg}; color: ${w.color};">${d.day}</span>
+                            <span style="font-size: 0.72rem; font-weight: 700; padding: 0.12rem 0.45rem; border-radius: 4px; background: #f1f5f9; color: #334155;">${d.pb}</span>
+                            <span style="font-size: 0.74rem; color: #64748b; font-weight: 600;"><i class="fa-regular fa-clock"></i> ${d.time}</span>
+                        </div>
+                        <label for="lp-${d.id}" style="display: block; font-weight: 700; font-size: 0.93rem; color: ${isDone ? '#15803d' : '#0f172a'}; text-decoration: ${isDone ? 'line-through' : 'none'}; cursor: pointer; margin-bottom: 0.15rem;">
+                            ${d.title}
+                        </label>
+                        <div style="font-size: 0.84rem; color: #475569; line-height: 1.45;">${d.desc}</div>
+                    </div>
+                    <div style="flex-shrink: 0; align-self: center;">
+                        ${actionBtn}
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+        return `
+            <div style="border: 1.5px solid ${wDone === w.days.length ? '#10b981' : '#e2e8f0'}; border-radius: 10px; overflow: hidden; margin-bottom: 1.1rem; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);">
+                <div style="background: ${w.bg}; padding: 0.85rem 1rem; border-left: 4px solid ${w.color}; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                    <div>
+                        <h4 style="margin: 0; color: #0f172a; font-size: 1rem; font-weight: 800;">${w.title}</h4>
+                        <div style="font-size: 0.82rem; color: #475569; margin-top: 0.2rem;">${w.goal}</div>
+                    </div>
+                    <span style="font-size: 0.8rem; font-weight: 800; padding: 0.25rem 0.65rem; border-radius: 999px; background: #ffffff; color: ${wDone === w.days.length ? '#059669' : w.color}; border: 1px solid ${wDone === w.days.length ? '#86efac' : '#cbd5e1'};">
+                        ${wDone} / ${w.days.length} Tage (${wPct} %)
+                    </span>
+                </div>
+                <div>${daysHtml}</div>
+                <div style="background: #f8fafc; padding: 0.55rem 1rem; border-top: 1px dashed #cbd5e1; font-size: 0.8rem; color: #64748b;">
+                    <i class="fa-solid fa-mug-hot" style="color: #94a3b8;"></i> <strong>Wochenende:</strong> 1 Tag kurzes Merklisten-Review (30 Min.) + 1 bewusster Ruhetag zum Festigen!
+                </div>
+            </div>
+        `;
+    }).join("");
+
+    container.innerHTML = `
+        <div style="background: linear-gradient(135deg, #f5f3ff 0%, #eef2ff 100%); border: 1.5px solid #c4b5fd; border-radius: 12px; padding: 1.15rem 1.25rem; margin-bottom: 1.15rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.8rem;">
+                <div>
+                    <span style="display: inline-block; background: #7c3aed; color: white; font-size: 0.72rem; font-weight: 800; padding: 0.18rem 0.55rem; border-radius: 6px; text-transform: uppercase; margin-bottom: 0.35rem;">
+                        AP2 FIAE • 8-WOCHEN-FAHRPLAN • 1,5–2 STD./TAG
+                    </span>
+                    <h3 style="margin: 0; color: #4c1d95; font-size: 1.2rem; font-weight: 800;">
+                        📅 Dein interaktiver AP2-Lernplan (PB 2, PB 3, PB 4 &amp; Projektarbeit)
+                    </h3>
+                    <p style="margin: 0.3rem 0 0 0; font-size: 0.86rem; color: #5b21b6;">
+                        Hake erledigte Lerntage direkt ab (wird automatisch im Browser gespeichert) und springe per Klick direkt zu den passenden Aufgaben &amp; Simulationen.
+                    </p>
+                </div>
+                <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+                    <button type="button" onclick="printAp2Lernplan()" class="btn" style="background: #ffffff; color: #4c1d95; border: 1px solid #c4b5fd; padding: 0.4rem 0.75rem; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer;">
+                        <i class="fa-solid fa-print"></i> Drucken / PDF
+                    </button>
+                    <button type="button" onclick="resetAp2Lernplan()" class="btn" style="background: #ffffff; color: #b91c1c; border: 1px solid #fecaca; padding: 0.4rem 0.75rem; border-radius: 6px; font-size: 0.82rem; font-weight: 700; cursor: pointer;">
+                        <i class="fa-solid fa-rotate-left"></i> Zurücksetzen
+                    </button>
+                </div>
+            </div>
+
+            <div style="background: #ffffff; border-radius: 8px; padding: 0.75rem 0.9rem; border: 1px solid #ddd6fe;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; color: #312e81; margin-bottom: 0.35rem;">
+                    <span>Gesamtfortschritt: ${doneDays} von ${totalDays} Lerntagen erledigt</span>
+                    <span>${percent} %</span>
+                </div>
+                <div style="height: 10px; background: #ede9fe; border-radius: 999px; overflow: hidden;">
+                    <div style="height: 100%; width: ${percent}%; background: linear-gradient(90deg, #7c3aed, #10b981); transition: width 0.25s ease;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem;">
+            ${weekPillsHtml}
+        </div>
+
+        ${weeksHtml}
+    `;
+}
+
+window.renderAp2Lernplan = renderAp2Lernplan;
+window.toggleAp2LernplanItem = toggleAp2LernplanItem;
+window.filterAp2LernplanWeek = filterAp2LernplanWeek;
+window.resetAp2Lernplan = resetAp2Lernplan;
+window.launchAp2LernplanAction = launchAp2LernplanAction;
+window.printAp2Lernplan = printAp2Lernplan;
