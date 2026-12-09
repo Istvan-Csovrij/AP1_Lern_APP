@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>AP1 Prüfungstrainer - Fachinformatiker</title>
-    <link rel="stylesheet" href="style.css?v=178">
+    <link rel="stylesheet" href="style.css?v=179">
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -181,19 +181,19 @@
                         FIAE BaWü
                     </span>
                 </div>
-                <div class="special-mini-tile" onclick="openAp2BridgeModal('lernplan')" title="Persönlichen 20-Wochen AP2-Lernplan mit Kacheln, Wochen-Fahrplan und Puffer öffnen" style="background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%); border: 1px solid #c7d2fe; border-left: 3.5px solid #4f46e5; padding: 0.5rem 0.6rem; cursor: pointer; flex-direction: column; align-items: stretch; gap: 0.3rem;">
+                <div class="special-mini-tile" onclick="openAp2BridgeModal('lernplan')" title="Übersichtlichen AP2-Lernplan nach Themen öffnen" style="background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%); border: 1px solid #c7d2fe; border-left: 3.5px solid #4f46e5; padding: 0.5rem 0.6rem; cursor: pointer; flex-direction: column; align-items: stretch; gap: 0.3rem;">
                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.35rem;">
-                        <span style="font-weight: 800; font-size: 0.82rem; color: #1e1b4b;">20-Wochen-Plan (ab Sa 12.12.)</span>
+                        <span style="font-weight: 800; font-size: 0.82rem; color: #1e1b4b;">7 Themen (ab Sa 12.12.)</span>
                         <i class="fa-solid fa-arrow-right mini-tile-arrow" style="color: #4f46e5;"></i>
                     </div>
-                    <div id="ap2-plan-sidebar-active" style="font-size: 0.73rem; font-weight: 700; color: #4338ca;">Aktiv: K01 • Python &amp; Struktogramme (0/4)</div>
+                    <div id="ap2-plan-sidebar-active" style="font-size: 0.73rem; font-weight: 700; color: #4338ca; white-space: normal; line-height: 1.25;">Nächster Schritt: 1. Algorithmen, Code (Python) &amp; Trace</div>
                     <div style="display: flex; align-items: center; gap: 0.45rem;">
                         <div style="flex: 1; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden;">
                             <div id="ap2-plan-sidebar-bar" style="height: 100%; width: 0%; background: linear-gradient(90deg, #4f46e5, #10b981);"></div>
                         </div>
-                        <span id="ap2-plan-sidebar-progress" style="font-size: 0.7rem; font-weight: 800; color: #334155;">0/55 (0%)</span>
+                        <span id="ap2-plan-sidebar-progress" style="font-size: 0.7rem; font-weight: 800; color: #334155;">0/9 Schritte</span>
                     </div>
-                    <div style="font-size: 0.69rem; font-weight: 700; color: #b45309;">🛡️ 4 Wo. Puffer &amp; Wiederholung</div>
+                    <div style="font-size: 0.69rem; font-weight: 700; color: #b45309;">🛡️ Inkl. 4 Wo. Puffer &amp; Wiederholung</div>
                 </div>
             </div>
 
@@ -269,65 +269,35 @@
                     </button>
                     </div>
 
-                    <!-- AP2 THEMENFILTER (FIAE ABSCHLUSSPRÜFUNG) -->
+                    <!-- AP2 THEMENFILTER (FIAE ABSCHLUSSPRÜFUNG – BAWÜ THEMEN) -->
                     <div id="ap2-filters-container" class="portal-filters-container" style="display: none;">
                         <button class="filter-btn active" data-theme="ap2-all" id="ap2-all-filter-btn" style="border: 1.5px solid #7c3aed; background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%); color: #5b21b6; font-weight: 800;">
                             <i class="fa-solid fa-layer-group" style="color: #7c3aed;"></i> 🔥 Alle AP2 Aufgaben (FIAE)
                         </button>
-                        
-                        <!-- PB 2: Planen eines Softwareproduktes -->
-                        <button class="filter-btn highlight-pb2-btn" data-theme="pb2-fiae-software" id="pb2-fiae-software-btn">
-                            <div style="display: flex; flex-direction: column; align-items: flex-start; text-align: left; width: 100%;">
-                                <span style="font-weight: 700; color: #312e81; font-size: 0.82rem; display: flex; align-items: center; justify-content: space-between; width: 100%;">
-                                    <span><i class="fa-solid fa-laptop-code" style="color: #6366f1;"></i> PB 2: Softwareprodukt planen</span>
-                                    <span style="font-size: 0.65rem; background: #e0e7ff; color: #3730a3; padding: 0.05rem 0.35rem; border-radius: 4px;">100 P | 10%</span>
-                                </span>
-                                <span style="font-size: 0.7rem; color: #4b5563;">UML, Architektur, Design Patterns, ERD, Scrum</span>
-                            </div>
+                        <button class="filter-btn highlight-pseudocode-btn" data-theme="ap2-algo" id="ap2-algo-btn" style="border-left: 3.5px solid #0891b2;">
+                            <i class="fa-solid fa-code" style="color: #0891b2;"></i> 1. Algorithmen, Code &amp; Trace
                         </button>
-
-                        <!-- PB 3: Entwicklung und Umsetzung von Algorithmen -->
-                        <button class="filter-btn highlight-pb3-btn" data-theme="pb3-fiae-algo" id="pb3-fiae-algo-btn">
-                            <div style="display: flex; flex-direction: column; align-items: flex-start; text-align: left; width: 100%;">
-                                <span style="font-weight: 700; color: #164e63; font-size: 0.82rem; display: flex; align-items: center; justify-content: space-between; width: 100%;">
-                                    <span><i class="fa-solid fa-code" style="color: #0891b2;"></i> PB 3: Algorithmen &amp; Logik</span>
-                                    <span style="font-size: 0.65rem; background: #cffafe; color: #155e75; padding: 0.05rem 0.35rem; border-radius: 4px;">100 P | 10%</span>
-                                </span>
-                                <span style="font-size: 0.7rem; color: #4b5563;">Trace-Tabellen, OOP, SOLID, Datenstrukturen, SQL</span>
-                            </div>
+                        <button class="filter-btn" data-theme="ap2-db-sql" id="ap2-db-sql-btn" style="border-left: 3.5px solid #4f46e5;">
+                            <i class="fa-solid fa-database" style="color: #4f46e5;"></i> 2. Datenbanken, ERM &amp; SQL
                         </button>
-
-                        <!-- PB 4: WiSo -->
-                        <button class="filter-btn highlight-pb4-btn" data-theme="pb4-wiso" id="pb4-wiso-btn">
-                            <div style="display: flex; flex-direction: column; align-items: flex-start; text-align: left; width: 100%;">
-                                <span style="font-weight: 700; color: #831843; font-size: 0.82rem; display: flex; align-items: center; justify-content: space-between; width: 100%;">
-                                    <span><i class="fa-solid fa-scale-balanced" style="color: #db2777;"></i> PB 4: WiSo</span>
-                                    <span style="font-size: 0.65rem; background: #fce7f3; color: #9d174d; padding: 0.05rem 0.35rem; border-radius: 4px;">100 P | 10%</span>
-                                </span>
-                                <span style="font-size: 0.7rem; color: #4b5563;">KSchG, Betriebsrat, Kaufverträge, BGB, IT-Recht</span>
-                            </div>
+                        <button class="filter-btn highlight-diagram-btn" data-theme="ap2-uml-oop" id="ap2-uml-oop-btn" style="border-left: 3.5px solid #7c3aed;">
+                            <i class="fa-solid fa-diagram-project" style="color: #7c3aed;"></i> 3. UML, OOP &amp; Design Patterns
                         </button>
-
-                        <!-- UML-Diagramme & Modellierung -->
-                        <button class="filter-btn highlight-algo-btn" data-theme="fiae-diagrams" id="fiae-diagrams-btn">
-                            <i class="fa-solid fa-diagram-project" style="color: #4f46e5;"></i> 📐 PB 2/3: UML-Diagramme &amp; Modellierung
+                        <button class="filter-btn" data-theme="ap2-web-api-test" id="ap2-web-api-test-btn" style="border-left: 3.5px solid #10b981;">
+                            <i class="fa-solid fa-globe" style="color: #059669;"></i> 4. Web (HTML/CSS), REST &amp; Testing
                         </button>
-
-                        <!-- Software-Testing & Clean Code -->
-                        <button class="filter-btn" data-theme="fiae-testing" id="fiae-testing-btn" style="border-left: 3.5px solid #10b981; background: #f0fdf4;">
-                            <i class="fa-solid fa-vial-circle-check" style="color: #059669;"></i> 🧪 PB 3: Software-Testen &amp; Clean Code
+                        <button class="filter-btn highlight-subnet-btn" data-theme="ap2-net-sec" id="ap2-net-sec-btn" style="border-left: 3.5px solid #0284c7;">
+                            <i class="fa-solid fa-network-wired" style="color: #0284c7;"></i> 5. Netzwerk: VLSM, IPv6 &amp; Security
                         </button>
-
-                        <!-- BaWü FIAE Original-Aufgaben -->
-                        <button class="filter-btn highlight-bawue-btn" data-theme="bawue-fiae" id="bawue-fiae-btn" style="border: 1.5px solid #8b5cf6; background: #faf5ff; color: #6b21a8; font-weight: 700;">
-                            <i class="fa-solid fa-wand-magic-sparkles" style="color: #8b5cf6;"></i> ⭐ BaWü FIAE Original-Aufgaben (Kunden-ABC, Algorithmen)
+                        <button class="filter-btn highlight-calc-btn" data-theme="ap2-bwl-pm" id="ap2-bwl-pm-btn" style="border-left: 3.5px solid #d97706;">
+                            <i class="fa-solid fa-calculator" style="color: #d97706;"></i> 6. BWL, Kalkulation, BAB &amp; PM
                         </button>
-
+                        <button class="filter-btn highlight-pb4-btn" data-theme="pb4-wiso" id="pb4-wiso-btn" style="border-left: 3.5px solid #db2777;">
+                            <i class="fa-solid fa-scale-balanced" style="color: #db2777;"></i> 7. WiSo Baden-Württemberg (PB 4)
+                        </button>
                         <button class="filter-btn highlight-letzte-btn" id="open-bw-ap2-solartech-btn" onclick="startExamMode(false, 'exam_24')" title="Original BW AP2 Winter 2022/23 (FA 234 – Planen eines Softwareproduktes, SolarTech-Adaption mit Anlagen 2 bis 6)">
-                            <i class="fa-solid fa-file-lines" style="color: #7c3aed;"></i> 🏛️ BW AP2 W22/23: SolarTech (FA 234)
+                            <i class="fa-solid fa-file-lines" style="color: #7c3aed;"></i> 🏛️ BW AP2 W22/23: SolarTech (Simulation)
                         </button>
-
-                        <!-- Merkliste AP2 -->
                         <button class="filter-btn highlight-fav-btn" data-theme="favorites" id="favorites-ap2-filter-btn">
                             <i class="fa-solid fa-star" style="color: #ffc107;"></i> ⭐ Merkliste
                         </button>
@@ -894,14 +864,14 @@
                     </div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                    <a href="rechentrainer.html?topic=ipv4_special_ranges&v=178" target="_blank" class="wb-action-btn" style="color: #0369a1; border: 1px solid #bae6fd; background: #e0f2fe; text-decoration: none; padding: 0.35rem 0.75rem; border-radius: 6px; font-size: 0.85rem; display: flex; align-items: center; gap: 0.35rem; font-weight: 600;">
+                    <a href="rechentrainer.html?topic=ipv4_special_ranges&v=179" target="_blank" class="wb-action-btn" style="color: #0369a1; border: 1px solid #bae6fd; background: #e0f2fe; text-decoration: none; padding: 0.35rem 0.75rem; border-radius: 6px; font-size: 0.85rem; display: flex; align-items: center; gap: 0.35rem; font-weight: 600;">
                         <i class="fa-solid fa-up-right-from-square"></i> <span>Im neuen Tab öffnen</span>
                     </a>
                     <button id="close-rechentrainer-btn" class="wb-close-btn" style="color: #64748b; background: none; border: none; font-size: 1.8rem; cursor: pointer; line-height: 1; padding: 0 0.5rem;" title="Schließen">&times;</button>
                 </div>
             </div>
             <div style="flex: 1; width: 100%; height: 100%; overflow: hidden;">
-                <iframe src="rechentrainer.html?topic=ipv4_special_ranges&v=178" style="width: 100%; height: 100%; border: none;"></iframe>
+                <iframe src="rechentrainer.html?topic=ipv4_special_ranges&v=179" style="width: 100%; height: 100%; border: none;"></iframe>
             </div>
         </div>
     </div>
@@ -1770,14 +1740,14 @@ ORDER BY gesamtumsatz DESC;</pre>
     </div>
 
 
-    <script src="diagrams.js?v=178"></script>
-    <script src="exam_data.js?v=178"></script>
-    <script src="questions.js?v=178"></script>
-    <script src="generator.js?v=178"></script>
-    <script src="ap2_bridge.js?v=178"></script>
-    <script src="ap2_plan.js?v=178"></script>
-    <script src="exam_attachments.js?v=178"></script>
-    <script src="app.js?v=178"></script>
+    <script src="diagrams.js?v=179"></script>
+    <script src="exam_data.js?v=179"></script>
+    <script src="questions.js?v=179"></script>
+    <script src="generator.js?v=179"></script>
+    <script src="ap2_bridge.js?v=179"></script>
+    <script src="ap2_plan.js?v=179"></script>
+    <script src="exam_attachments.js?v=179"></script>
+    <script src="app.js?v=179"></script>
 
     <!-- PIN Sicherheits-Gatekeeper -->
     <script>

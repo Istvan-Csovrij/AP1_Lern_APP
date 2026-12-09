@@ -238,6 +238,9 @@ function initQuestions(typeMode) {
     let pool = [];
     if (currentPortalMode === "ap2") {
         pool = sourceQuestions.filter(q => q.examLevel === "ap2" || (q.theme && (q.theme.startsWith("pb") || q.theme.startsWith("fiae"))) || q.isBawueAp2 === true || q.isBawueFiae === true);
+        if (typeof AP2_BAWUE_EXTRA_QUESTIONS !== "undefined" && Array.isArray(AP2_BAWUE_EXTRA_QUESTIONS)) {
+            pool = [...pool, ...AP2_BAWUE_EXTRA_QUESTIONS];
+        }
         if (pool.length === 0) pool = [...sourceQuestions];
     } else {
         pool = sourceQuestions.filter(q => q.examLevel !== "ap2" && !(q.theme && q.theme.startsWith("pb")) && !q.isBawueAp2);
@@ -355,6 +358,17 @@ function filterQuestions(theme) {
         } else if (theme === "ap2-all") {
             filteredQuestions = questions.filter(q => q.examLevel === "ap2" || (q.theme && (q.theme.startsWith("pb") || q.theme.startsWith("fiae"))) || q.isBawueAp2 === true || q.isBawueFiae === true);
             if (filteredQuestions.length === 0) filteredQuestions = [...questions];
+        } else if (["ap2-algo", "ap2-db-sql", "ap2-uml-oop", "ap2-web-api-test", "ap2-net-sec", "ap2-bwl-pm"].includes(theme)) {
+            const topicPatterns = {
+                "ap2-algo": /algorithm|schreibtischtest|trace|2d-array|passwort|rabatt-algo|komplexität|o-notation|stack|queue|suchbaum|hash-tabelle|rekursiv|binären suche|sortier|struktogramm|python/i,
+                "ap2-db-sql": /normalisierung|datenmodell|n:m-beziehung|sql|ddl|acid|b-tree|nosql|mongodb|where und having|relationale/i,
+                "ap2-uml-oop": /uml|klassendiagramm|use-case|sequenzdiagramm|komposition|observer|strategy|singleton|factory|mvvm|microservices|solid|clean code|yagni|git merge|dark-mode|entwurfsmuster/i,
+                "ap2-web-api-test": /rest|jwt|http|post-anfrage|test|äquivalenz|grenzwert|überdeckung|mccabe|tdd|html|css|xml|json/i,
+                "ap2-net-sec": /vlsm|subnet|ipv4|ipv6|dhcp|vlan|dmz|vpn|dsgvo|datenschutz|verschlüssel|wlan|wpa|backup|sicherheit/i,
+                "ap2-bwl-pm": /kunden-abc|deckungsbeitrag|break-even|fixkosten|nutzwertanalyse|wirtschaftlichkeit|netzplan|scrum|lastenheft|anforderungsmanagement|user stories|function-point|bab|kalkulation/i
+            };
+            const rx = topicPatterns[theme];
+            filteredQuestions = questions.filter(q => q.ap2Topic === theme || rx.test((q.topic || "") + " " + (q.question || "")));
         } else if (theme === "pb2-fiae-software" || theme === "pb2-systeme") {
             filteredQuestions = questions.filter(q => 
                 q.theme === "pb2-fiae-software" || 
