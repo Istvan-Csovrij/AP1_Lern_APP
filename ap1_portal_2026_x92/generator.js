@@ -300,16 +300,34 @@ function generateDynamicQuestions(typeMode = "mix") {
                     explanation: explanationStr
                 });
             } else {
+                const optCorrect = `${hostMin} bis ${hostMax}`;
+                const optNetToBcast = `${netID} bis ${broadcast}`;
+                const altStart1 = Math.min(254, netOctet + 2);
+                const altEnd1 = Math.min(255, netOctet + m.size - 1);
+                const altEnd2 = Math.max(netOctet + 1, netOctet + m.size - 3);
+                const candidates = [
+                    optNetToBcast,
+                    `192.168.${ip3}.${netOctet} bis 192.168.${ip3}.${Math.min(254, netOctet + m.size - 2)}`,
+                    `192.168.${ip3}.${altStart1} bis 192.168.${ip3}.${altEnd1}`,
+                    `192.168.${ip3}.${netOctet + 1} bis 192.168.${ip3}.${altEnd2}`,
+                    `192.168.${ip3}.0 bis 192.168.${ip3}.255`,
+                    `192.168.${ip3}.1 bis 192.168.${ip3}.255`
+                ];
+                const wrongOpts = [];
+                for (const c of candidates) {
+                    if (c !== optCorrect && !wrongOpts.includes(c)) wrongOpts.push(c);
+                    if (wrongOpts.length === 3) break;
+                }
                 dynamicQuestions.push({
                     id: currentId++,
                     theme: "lf3",
                     type: "multiple-choice",
                     question: `Fachaufgabe Netzwerk (LF 3): Welcher Host-Bereich ist für das Subnetz der IP-Adresse ${baseIP} /${m.slash} gültig?`,
                     options: [
-                        `192.168.${ip3}.0 bis 192.168.${ip3}.255`,
-                        `${hostMin} bis ${hostMax}`,
-                        `${netID} bis ${broadcast}`,
-                        `192.168.${ip3}.${netOctet + 2} bis 192.168.${ip3}.${netOctet + m.size}`
+                        wrongOpts[0],
+                        optCorrect,
+                        wrongOpts[1],
+                        wrongOpts[2]
                     ],
                     correctAnswer: 1,
                     explanation: explanationStr
@@ -2968,10 +2986,11 @@ function generateDynamicQuestions(typeMode = "mix") {
         const hexStr = `${d1}${d2}${d3}${d4}`;
         const binCorrect = `${hexToBinMap[d1]} ${hexToBinMap[d2]} ${hexToBinMap[d3]} ${hexToBinMap[d4]}`;
         
-        // Wrong options with bit flips
-        const binWrong1 = `${hexToBinMap[d1]} ${hexToBinMap[d3]} ${hexToBinMap[d2]} ${hexToBinMap[d4]}`;
-        const binWrong2 = `${hexToBinMap[d2]} ${hexToBinMap[d1]} ${hexToBinMap[d4]} ${hexToBinMap[d3]}`;
-        const binWrong3 = `1111 0000 ${hexToBinMap[d3]} ${hexToBinMap[d4]}`;
+        // Wrong options with guaranteed distinct bit flips (never collides with binCorrect)
+        const flipBit = (nibble, pos) => nibble.slice(0, pos) + (nibble[pos] === '0' ? '1' : '0') + nibble.slice(pos + 1);
+        const binWrong1 = `${hexToBinMap[d1]} ${flipBit(hexToBinMap[d2], 2)} ${hexToBinMap[d3]} ${hexToBinMap[d4]}`;
+        const binWrong2 = `${flipBit(hexToBinMap[d1], 1)} ${hexToBinMap[d2]} ${flipBit(hexToBinMap[d3], 3)} ${hexToBinMap[d4]}`;
+        const binWrong3 = `${hexToBinMap[d1]} ${hexToBinMap[d2]} ${hexToBinMap[d3]} ${flipBit(hexToBinMap[d4], 0)}`;
 
         const isOpen = shouldBeOpenText();
         if (isOpen) {
@@ -3374,9 +3393,15 @@ function generateDynamicQuestions(typeMode = "mix") {
                 explanation: `Berechnung: Jahreskosten / ([Kalendertage - Urlaub - Krankheit - Feiertage] * tägliche Arbeitszeit) = ${yearlyCost} / (${prodDays} * ${dailyHours}) = ${hourRate.toFixed(2)} EUR/h.`
             });
         } else {
-            const wrong1 = (hourRate * 1.15).toFixed(2);
-            const wrong2 = (hourRate * 0.85).toFixed(2);
-            const wrong3 = (hourRate + 12.5).toFixed(2);
+            const correctStr = `${hourRate.toFixed(2)} EUR/h`;
+            const rateCandidates = [
+                `${(hourRate * 1.15).toFixed(2)} EUR/h`,
+                `${(hourRate * 0.85).toFixed(2)} EUR/h`,
+                `${(hourRate + 18.5).toFixed(2)} EUR/h`,
+                `${(hourRate * 1.25).toFixed(2)} EUR/h`,
+                `${Math.max(10, hourRate - 14.5).toFixed(2)} EUR/h`
+            ].filter(s => s !== correctStr);
+            const rateWrongs = Array.from(new Set(rateCandidates)).slice(0, 3);
             dynamicQuestions.push({
                 id: currentId++,
                 theme: "lf1",
@@ -3386,10 +3411,10 @@ function generateDynamicQuestions(typeMode = "mix") {
                 type: "multiple-choice",
                 question: `Ein IT-Spezialist verursacht Jahresgesamtkosten von ${yearlyCost.toLocaleString('de-DE')} EUR. Bei ${calDays} Arbeitstagen, ${vacation} Urlaubstagen, ${sickDays} Krankheitstagen und ${holidays} Feiertagen arbeitet er täglich ${dailyHours} Stunden.\n\nWie hoch ist der kalkulatorische Stundensatz?`,
                 options: [
-                    `${hourRate.toFixed(2)} EUR/h`,
-                    `${wrong1} EUR/h`,
-                    `${wrong2} EUR/h`,
-                    `${wrong3} EUR/h`
+                    correctStr,
+                    rateWrongs[0],
+                    rateWrongs[1],
+                    rateWrongs[2]
                 ],
                 correctAnswer: 0,
                 explanation: `Produktive Stunden: (${calDays} - ${vacation} - ${sickDays} - ${holidays}) * ${dailyHours} = ${prodHours} h. Stundensatz = ${yearlyCost} EUR / ${prodHours} h = ${hourRate.toFixed(2)} EUR/h.`
@@ -3427,8 +3452,14 @@ function generateDynamicQuestions(typeMode = "mix") {
                 explanation: `Formel: P = Server * Watt; W = Akkus * Ah * Volt; t = W / P. Zeit = ${hours} Std. und ${minutes} Min.`
             });
         } else {
-            const wrongMin = (minutes + 15) % 60;
-            const wrongHr = hours + 1;
+            const correctUsv = `${hours} Stunden und ${minutes} Minuten`;
+            const usvCandidates = [
+                `${hours + 1} Stunden und ${(minutes + 15) % 60} Minuten`,
+                `${hours} Stunden und ${(minutes + 25) % 60} Minuten`,
+                `${hours + 2} Stunden und ${(minutes + 10) % 60} Minuten`,
+                `${Math.max(0, hours - 1)} Stunden und ${(minutes + 30) % 60} Minuten`
+            ].filter(s => s !== correctUsv);
+            const usvWrongs = Array.from(new Set(usvCandidates)).slice(0, 3);
             dynamicQuestions.push({
                 id: currentId++,
                 theme: "lf2",
@@ -3439,10 +3470,10 @@ function generateDynamicQuestions(typeMode = "mix") {
                 type: "multiple-choice",
                 question: `Eine USV mit ${batteryCount} Akkus à ${batteryAh} Ah (${voltage} V) puffert ${serverCount} Server à ${serverWatt} W.\n\nWie lange ist die theoretische Überbrückungszeit bei Stromausfall?`,
                 options: [
-                    `${hours} Stunden und ${minutes} Minuten`,
-                    `${wrongHr} Stunden und ${wrongMin} Minuten`,
-                    `${hours} Stunden und 55 Minuten`,
-                    `${hours + 2} Stunden und 10 Minuten`
+                    correctUsv,
+                    usvWrongs[0],
+                    usvWrongs[1],
+                    usvWrongs[2]
                 ],
                 correctAnswer: 0,
                 explanation: `Energie W = ${batteryCount} * ${batteryAh} Ah * ${voltage} V = ${totalEnergyWh} Wh. Leistung P = ${serverCount} * ${serverWatt} W = ${totalPowerW} W. Zeit t = ${totalEnergyWh} / ${totalPowerW} = ${hours} Std. ${minutes} Min.`
@@ -3796,6 +3827,15 @@ function generateDynamicQuestions(typeMode = "mix") {
                 explanation: `Formel RAID ${raidType}: ${raidType === 5 ? '(n-1)*C' : raidType === 6 ? '(n-2)*C' : '(n/2)*C'}. Netto = ${netCapacity} TiB.`
             });
         } else {
+            const raidWrongCandidates = [
+                diskCount * diskSizeTiB,
+                netCapacity + diskSizeTiB,
+                netCapacity - diskSizeTiB,
+                netCapacity / 2,
+                netCapacity + 2 * diskSizeTiB,
+                Math.max(diskSizeTiB, netCapacity - 2 * diskSizeTiB)
+            ].filter(v => v > 0 && v !== netCapacity);
+            const raidWrongs = Array.from(new Set(raidWrongCandidates)).slice(0, 3);
             dynamicQuestions.push({
                 id: currentId++,
                 theme: "lf2",
@@ -3806,9 +3846,9 @@ function generateDynamicQuestions(typeMode = "mix") {
                 question: `Ein RAID ${raidType} besteht aus ${diskCount} Festplatten à ${diskSizeTiB} TiB. Welche Netto-Speicherkapazität steht zur Verfügung?`,
                 options: [
                     `${netCapacity} TiB`,
-                    `${diskCount * diskSizeTiB} TiB`,
-                    `${netCapacity - diskSizeTiB} TiB`,
-                    `${netCapacity / 2} TiB`
+                    `${raidWrongs[0]} TiB`,
+                    `${raidWrongs[1]} TiB`,
+                    `${raidWrongs[2]} TiB`
                 ],
                 correctAnswer: 0,
                 explanation: `RAID ${raidType} bei ${diskCount} Platten à ${diskSizeTiB} TiB ergibt ${netCapacity} TiB nutzbare Kapazität.`

@@ -3983,7 +3983,7 @@
         function makeButtons(opts) {
           const shuffled = [...opts].sort(() => Math.random() - 0.5);
           return `<div class="mt-3.5 flex flex-wrap gap-2">` +
-            shuffled.map(o => `<button type="button" onclick="document.getElementById('mini-answer').value = '${o.replace(/'/g, "\\'")}'; checkMiniTask();" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 transition-all active:scale-95 text-left">${o}</button>`).join('') +
+            shuffled.map(o => `<button type="button" onclick="document.getElementById('mini-input').value = '${o.replace(/'/g, "\\'")}'; checkMiniTask();" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 transition-all active:scale-95 text-left">${o}</button>`).join('') +
             `</div>`;
         }
 
@@ -4009,10 +4009,15 @@ Funktion checkAuthority(id, roomNr)
     Ende Für
     Rückgabe False
 Ende Funktion</pre>
-<strong>Frage:</strong> Welcher boolesche Rückgabewert wird bei <code>checkAuthority(id = 3, roomNr = 236)</code> geliefert? (Antwort: True oder False)`,
-            a: "False",
-            buttons: makeButtons(["False", "True", "-1", "IndexOutOfBounds"]),
-            exp: "Mitarbeiter mit ID = 3 befindet sich in Zeile 2 (keyData[2][0] = 3). Seine zugelassenen Räume lauten: 20, 312, 235, 17, 124, 32. Raum 236 ist bei Mitarbeiter 3 nicht vorhanden (nur bei MA 1 und 2 eingetragen). Die Bedingung in Zeile 4 wird nie erfüllt -> Zeile 9 liefert 'False'."
+<strong>Frage:</strong> Welcher boolesche Rückgabewert wird bei <code>checkAuthority(id = 3, roomNr = 236)</code> geliefert? (Antwort: True oder False)` +
+               makeButtons(["False", "True", "-1", "IndexOutOfBounds"]),
+            expected: "False",
+            alts: ["FALSE", "FALSCH", "0", "NEIN"],
+            unit: "True / False",
+            hint: "Mitarbeiter 3 steht in Zeile 2 (Index 2). Prüfe, ob Raum 236 in seiner Zeile (20, 312, 235, 17, 124, 32) vorkommt.",
+            was: "Rückgabewert: False (Mitarbeiter 3 hat keinen Zutritt zu Raum 236)",
+            warum: "Mitarbeiter mit ID = 3 steht in Zeile 2 (keyData[2][0] = 3). Seine zugelassenen Räume sind 20, 312, 235, 17, 124, 32. Raum 236 ist dort nicht vorhanden (nur bei ID 1 und 2), daher läuft die Schleife durch und liefert 'False'.",
+            wofuer: "2D-Array-Suche & Schreibtischtest – Original-Aufgabentyp aus IHK-Prüfungen."
           },
           // 1. Trace-Tabelle: Modulo & Summe gerader Zahlen
           {
@@ -4193,8 +4198,11 @@ b := temp</pre>
 
         const sc = scenarios[Math.floor(Math.random() * scenarios.length)];
 
-        currentTask = {
-          q: sc.q,
+        return {
+          topic: "pseudocode_trainer",
+          badge: "💻 Pseudocode & Trace",
+          title: "Pseudocode lesen, Trace-Tabellen & Logik (IHK LF 5)",
+          question: sc.q,
           expected: sc.expected,
           altExpected: sc.alts,
           alts: sc.alts,
@@ -4202,12 +4210,12 @@ b := temp</pre>
           hint: sc.hint,
           tableHtml: tableHtml,
           isText: true,
-          was: sc.was,
-          warum: sc.warum,
-          wofuer: sc.wofuer
+          wasWarumWofuer: {
+            was: sc.was,
+            warum: sc.warum,
+            wofuer: sc.wofuer
+          }
         };
-
-        renderMiniTaskUI();
       },
 
       // =========================================================================
@@ -4551,8 +4559,11 @@ b := temp</pre>
 
         const sc = scenarios[Math.floor(Math.random() * scenarios.length)];
 
-        currentTask = {
-          q: sc.q,
+        return {
+          topic: "osi_layers_trainer",
+          badge: "📡 OSI-Schichtenmodell",
+          title: "OSI-7-Schichtenmodell: Protokolle, PDUs & Geräte (LF 3)",
+          question: sc.q,
           expected: sc.expected,
           altExpected: sc.alts,
           alts: sc.alts,
@@ -4560,12 +4571,12 @@ b := temp</pre>
           hint: sc.hint,
           tableHtml: tableHtml,
           isText: true,
-          was: sc.was,
-          warum: sc.warum,
-          wofuer: sc.wofuer
+          wasWarumWofuer: {
+            was: sc.was,
+            warum: sc.warum,
+            wofuer: sc.wofuer
+          }
         };
-
-        renderMiniTaskUI();
       },
 
       ipv4_special_ranges: function() {
@@ -4881,8 +4892,11 @@ b := temp</pre>
 
         const sc = scenarios[Math.floor(Math.random() * scenarios.length)];
 
-        currentTask = {
-          q: sc.q,
+        return {
+          topic: "ipv4_special_ranges",
+          badge: "🌐 IPv4 Sonderbereiche",
+          title: "IPv4 Präfixe, Sonderbereiche & RFCs (LF 3)",
+          question: sc.q,
           expected: sc.expected,
           altExpected: sc.alts,
           alts: sc.alts,
@@ -4890,12 +4904,12 @@ b := temp</pre>
           hint: sc.hint,
           tableHtml: tableHtml,
           isText: true,
-          was: sc.was,
-          warum: sc.warum,
-          wofuer: sc.wofuer
+          wasWarumWofuer: {
+            was: sc.was,
+            warum: sc.warum,
+            wofuer: sc.wofuer
+          }
         };
-
-        renderMiniTaskUI();
       },
 
       ipv6_scopes_table: function() {

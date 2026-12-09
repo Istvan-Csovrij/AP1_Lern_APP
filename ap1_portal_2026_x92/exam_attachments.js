@@ -88,7 +88,7 @@ const ExamAttachments = {
                 <div class="attachment-sheet">
                     <div class="attachment-header">
                         <span>SolarTech GmbH &bull; Anlagen-Verzeichnis</span>
-                        <span class="attachment-tag">Original IHK AP1 Prüfung</span>
+                        <span class="attachment-tag">BW AP2 Winter 2022/23 (FA 234 – Planen)</span>
                         <button class="att-close-btn" onclick="closeAttachmentPane()" title="Anlageblatt schließen (X)"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                     <div class="attachment-body">
@@ -1705,51 +1705,230 @@ const ExamAttachments = {
     // PRÜFUNG 22: SOFTTECH SOLUTIONS GMBH (BAWÜ SOMMER 2026 FA 230)
     // =========================================================================
     renderSoftTechAttachments: function(pageIndex) {
-        return `
-            <div class="attachment-sheet">
-                <div class="attachment-header">
-                    <span>Prüfung 22 &bull; SoftTech Solutions GmbH (FA 230)</span>
-                    <span class="attachment-tag">Anlageblatt zu Aufgabe ${pageIndex}</span>
+        const isSol = this.displayMode === "solution";
+        const renderHeader = (subtitle) => `
+            <div class="attachment-header">
+                <span>Prüfung 22 &bull; SoftTech Solutions GmbH (FA 230) &bull; ${subtitle}</span>
+                <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                    <button type="button" class="ihk-sol-toggle-btn ${isSol ? 'active' : ''}" onclick="ExamAttachments.setMode(ExamAttachments.displayMode === 'solution' ? 'info' : 'solution')" title="Amtliche IHK-Musterlösung ein-/ausblenden">
+                        <i class="fa-solid fa-award"></i> 💡 IHK-Lösung
+                    </button>
                     <button class="att-close-btn" onclick="closeAttachmentPane()" title="Anlageblatt schließen (X)"><i class="fa-solid fa-xmark"></i></button>
                 </div>
-                <div class="attachment-body">
-                    <div class="attachment-doc-title">
-                        <i class="fa-solid fa-briefcase" style="color: #0284c7;"></i> Pflichtenheft &amp; Technische Spezifikationen zu Aufgabe ${pageIndex}
-                    </div>
+            </div>
+        `;
 
-                    ${pageIndex === 1 ? `
-                        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1rem; font-size: 0.88rem; line-height: 1.5; margin-bottom: 1rem;">
-                            <strong>Kundenanforderung Arbeitsplatzerweiterung:</strong><br>
-                            Die SoftTech Solutions GmbH stattet 20 Software-Entwickler mit mobilen Hochleistungs-Workstations und Dual-Monitor-Arbeitsplätzen (2x 27" 4K UHD, 3840x2160, 60 Hz) aus. Die Anbindung erfolgt über eine zentrale Thunderbolt-4-Dockingstation mit 100W Power Delivery.<br>
-                            &bull; <strong>DGUV Information 215-410 (Bildschirmarbeitsplätze):</strong> Sehabstand 60&ndash;80 cm, reflexionsarme matte Bildschirmoberfläche, flimmerfreie 60 Hz, Höhenverstellbarkeit 130 mm.<br>
-                            &bull; <strong>Kalkulationsdaten:</strong> Notebook Einkaufspreis 1.450 € netto &bull; Dual-4K-Monitor je 320 € netto &bull; TB4-Dockingstation 180 € netto &bull; Zubehör/Kabel 50 € netto.
+        if (pageIndex === 0) {
+            return `
+                <div class="attachment-sheet">
+                    ${renderHeader("Anlagen-Verzeichnis")}
+                    <div class="attachment-body">
+                        <div class="attachment-doc-title">
+                            <i class="fa-solid fa-folder-open" style="color: #0284c7;"></i> Übersicht der Anlagen &bull; BaWü Sommer 2026 (FA 230)
                         </div>
+                        <p style="font-size: 0.88rem; color: #475569; line-height: 1.5; margin-bottom: 1rem;">
+                            Alle fünf Aufgaben der Prüfung <strong>SoftTech Solutions GmbH</strong> greifen direkt auf diese Informations- und Abgabeblätter zu:
+                        </p>
+                        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <div class="anlage-summary-card" onclick="changeExamPage(1)">
+                                <div class="anlage-badge">IT 1 &bull; Aufgabe 1 (16 P.)</div>
+                                <div style="font-size: 0.86rem; line-height: 1.45;">
+                                    <strong>🏢 Organigramm (Aufbauorganisation):</strong> Einliniensystem, Stabsstellen (PR, Recht) &amp; Sparten (B2C, B2B, Behörden)
+                                </div>
+                            </div>
+                            <div class="anlage-summary-card" onclick="changeExamPage(2)">
+                                <div class="anlage-badge" style="background: #d97706;">IT 2 &bull; Aufgabe 2 (14 P.)</div>
+                                <div style="font-size: 0.86rem; line-height: 1.45;">
+                                    <strong>💶 Anlage 1 – Handelskalkulation:</strong> Rückwärtskalkulation ab BVP 1.000,00 € (auf Hundert &amp; im Hundert)
+                                </div>
+                            </div>
+                            <div class="anlage-summary-card" onclick="changeExamPage(3)">
+                                <div class="anlage-badge" style="background: #0284c7;">IT 3 &bull; Aufgabe 3 (30 P.)</div>
+                                <div style="font-size: 0.86rem; line-height: 1.45;">
+                                    <strong>🌐 Anlage 2 – Netzwerkplan &amp; IPv6:</strong> IPv6-Präfix <code>2001:0db8:00ea:2300::/56</code>, Admin-PC <code>AB.1001</code>, RAID/USV &amp; WLAN/PoE
+                                </div>
+                            </div>
+                            <div class="anlage-summary-card" onclick="changeExamPage(4)">
+                                <div class="anlage-badge" style="background: #4f46e5;">IT 4 &bull; Aufgabe 4 (20 P.)</div>
+                                <div style="font-size: 0.86rem; line-height: 1.45;">
+                                    <strong>💻 Anlage 3 – Exportdatei <code>bestpos.csv</code>:</strong> Semikolon-getrennte ERP-Bestelldaten für <code>pruefeFehlendenPreis(...)</code>
+                                </div>
+                            </div>
+                            <div class="anlage-summary-card" onclick="changeExamPage(5)">
+                                <div class="anlage-badge" style="background: #059669;">IT 5 &bull; Aufgabe 5 (20 P.)</div>
+                                <div style="font-size: 0.86rem; line-height: 1.45;">
+                                    <strong>🗄️ Anlage 3 – <code>bestpos.csv</code> &amp; Tabelle <code>Kunde</code>:</strong> 3. Normalform (3NF) &amp; SQL-Abfragen
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        const bestposCsvRaw = [
+            'BestellID;Bestelldatum;ArtikelID;Artikelbezeichnung;Menge;Preis;Hersteller;HerstellerID',
+            'B1001;2024-05-10;A1001;Laptop Business 15";2;950;Lenovo;H001',
+            'B1002;2024-05-11;A1002;27" Monitor Full-HD;1;NULL;Samsung;H002',
+            'B1003;2024-05-12;A1003;Ergonomische Maus;3;35;Logitech;H003',
+            'B1004;2024-05-13;A1001;Laptop Business 15";1;990;Lenovo;H001',
+            'B1005;2024-05-13;A1004;USB-C Dockingstation;2;135;Dell;H004',
+            'B1006;2024-05-14;A1002;27" Monitor Full-HD;2;220;Samsung;H002',
+            'B1007;2024-05-15;A1005;Tastatur kabellos;4;45;Logitech;H003',
+            'B1008;2024-05-15;A1006;Notebook-Rucksack;1;60;Targus;H005'
+        ].join('\n');
+
+        const renderBestposTable = (highlightNull) => `
+            <div class="att-spec-table-wrap" style="margin-bottom: 1rem;">
+                <table class="att-spec-table" style="font-size: 0.78rem;">
+                    <thead>
+                        <tr style="background: #f1f5f9;">
+                            <th>[0] BestellID</th>
+                            <th>[1] Bestelldatum</th>
+                            <th>[2] ArtikelID</th>
+                            <th>[3] Artikelbezeichnung</th>
+                            <th>[4] Menge</th>
+                            <th>[5] Preis</th>
+                            <th>[6] Hersteller</th>
+                            <th>[7] HerstellerID</th>
+                        </tr>
+                    </thead>
+                    <tbody style="font-family: monospace;">
+                        <tr><td>B1001</td><td>2024-05-10</td><td>A1001</td><td>Laptop Business 15"</td><td>2</td><td>950</td><td>Lenovo</td><td>H001</td></tr>
+                        <tr style="${highlightNull ? 'background: #fef2f2;' : ''}"><td>B1002</td><td>2024-05-11</td><td>A1002</td><td>27" Monitor Full-HD</td><td>1</td><td style="${highlightNull ? 'font-weight: 800; color: #dc2626;' : ''}">NULL</td><td>Samsung</td><td>H002</td></tr>
+                        <tr><td>B1003</td><td>2024-05-12</td><td>A1003</td><td>Ergonomische Maus</td><td>3</td><td>35</td><td>Logitech</td><td>H003</td></tr>
+                        <tr><td>B1004</td><td>2024-05-13</td><td>A1001</td><td>Laptop Business 15"</td><td>1</td><td>990</td><td>Lenovo</td><td>H001</td></tr>
+                        <tr><td>B1005</td><td>2024-05-13</td><td>A1004</td><td>USB-C Dockingstation</td><td>2</td><td>135</td><td>Dell</td><td>H004</td></tr>
+                        <tr><td>B1006</td><td>2024-05-14</td><td>A1002</td><td>27" Monitor Full-HD</td><td>2</td><td>220</td><td>Samsung</td><td>H002</td></tr>
+                        <tr><td>B1007</td><td>2024-05-15</td><td>A1005</td><td>Tastatur kabellos</td><td>4</td><td>45</td><td>Logitech</td><td>H003</td></tr>
+                        <tr><td>B1008</td><td>2024-05-15</td><td>A1006</td><td>Notebook-Rucksack</td><td>1</td><td>60</td><td>Targus</td><td>H005</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="font-size: 0.78rem; font-weight: 700; color: #334155; margin-bottom: 4px;">Rohdatei (Semikolon-getrennt, UTF-8):</div>
+            <pre style="background: #0f172a; color: #e2e8f0; padding: 0.75rem; border-radius: 6px; font-size: 0.74rem; line-height: 1.45; overflow-x: auto; margin-bottom: 1rem;">${bestposCsvRaw}</pre>
+        `;
+
+        return `
+            <div class="attachment-sheet">
+                ${renderHeader(`IT ${pageIndex}`)}
+                <div class="attachment-body">
+                    ${pageIndex === 1 ? `
+                        <div class="attachment-doc-title">
+                            <i class="fa-solid fa-sitemap" style="color: #0284c7;"></i> Organigramm &bull; SoftTech Solutions GmbH (IT 1)
+                        </div>
+                        <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0.75rem; margin-bottom: 1rem;">
+                            ${typeof VisualDiagrams !== "undefined" && VisualDiagrams.getFa230OrganigrammSvg ? VisualDiagrams.getFa230OrganigrammSvg() : ""}
+                        </div>
+                        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0.9rem; font-size: 0.85rem; line-height: 1.5; color: #1e293b;">
+                            <strong>Strukturmerkmale der SoftTech Solutions GmbH:</strong><br>
+                            &bull; <strong>Leitungsinstanz:</strong> Geschäftsführung (volle fachliche &amp; disziplinarische Weisungsbefugnis)<br>
+                            &bull; <strong>Stabsstellen:</strong> Öffentlichkeitsarbeit (PR) und Rechtsabteilung (beratend, ohne Weisungsbefugnis)<br>
+                            &bull; <strong>Funktionsbereiche (Linie):</strong> Einkauf, Fertigung und Verkauf<br>
+                            &bull; <strong>Spartenorganisation im Verkauf:</strong> Privatkunden (B2C), Gewerbekunden (B2B), Behörden (Öffentlicher Sektor)
+                        </div>
+                        ${isSol ? `
+                            <div style="margin-top: 1rem; padding: 0.85rem; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; font-size: 0.84rem; color: #166534; line-height: 1.5;">
+                                <strong>💡 Lösungshinweis (IT 1):</strong> Im Organigramm kombinieren sich drei Formen: <strong>Einliniensystem</strong> (genau ein Vorgesetzter pro Stelle), <strong>Stabliniensystem</strong> (PR &amp; Recht direkt bei der GF) und <strong>Divisionale Organisation / Spartenorganisation</strong> nach Kundengruppen im Verkauf.
+                            </div>
+                        ` : ''}
                     ` : ''}
 
                     ${pageIndex === 2 ? `
-                        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1rem; font-size: 0.88rem; line-height: 1.5; margin-bottom: 1rem;">
-                            <strong>Netzwerk-Spezifikation &amp; Wi-Fi 6E (IEEE 802.11ax):</strong><br>
-                            &bull; <strong>Frequenzbänder:</strong> 2,4 GHz (Reichweite), 5 GHz (Durchsatz), 6 GHz (Latenzfrei, 160-MHz-Kanäle).<br>
-                            &bull; <strong>Sicherheitsstandard:</strong> WPA3-Enterprise mit 802.1X / RADIUS und EAP-TLS (Zertifikatsbasiert).<br>
-                            &bull; <strong>PoE-Leistungsbudget (IEEE 802.3at PoE+):</strong> 30 Watt pro Switchport für Access Points mit Multi-Gigabit-Uplink (2.5GBASE-T).
+                        <div class="attachment-doc-title">
+                            <i class="fa-solid fa-calculator" style="color: #d97706;"></i> Anlage 1 &bull; Handelskalkulation Rückwärts (IT 2)
+                        </div>
+                        <div style="background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 0.75rem 0.9rem; font-size: 0.83rem; color: #78350f; margin-bottom: 1rem; line-height: 1.45;">
+                            <strong>Merksatz für die Rückwärtskalkulation:</strong><br>
+                            &bull; Nach <strong>unten hin aufgeschlagene Zuschläge</strong> (Gewinn, HKZ) rechnet man rückwärts <strong>auf Hundert</strong> (<code>105 %</code> &rarr; <code>&times; 5 / 105</code> bzw. <code>120 %</code> &rarr; <code>&times; 20 / 120</code>).<br>
+                            &bull; Vom Ziel-/Listenpreis <strong>abgezogene Nachlässe</strong> (Skonto, Rabatt) rechnet man rückwärts <strong>im Hundert</strong> (<code>97 %</code> &rarr; <code>/ 97 &times; 3</code> bzw. <code>90 %</code> &rarr; <code>/ 90 &times; 10</code>).
+                        </div>
+                        <div class="att-spec-table-wrap">
+                            <table class="att-spec-table" style="font-size: 0.82rem;">
+                                <thead>
+                                    <tr style="background: #f1f5f9;">
+                                        <th style="width: 46%;">Kalkulationsposition</th>
+                                        <th style="width: 32%;">Prozentsatz &amp; Rechenart</th>
+                                        <th style="width: 22%; text-align: right;">Betrag in €</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr style="font-weight: 700;"><td>Barverkaufspreis (BVP) netto</td><td>105 % (Ausgangswert)</td><td style="text-align: right; font-family: monospace;">1.000,00 €</td></tr>
+                                    <tr><td>&ndash; Gewinn (5 % auf Hundert)</td><td>BVP &times; 5 / 105</td><td style="text-align: right; font-family: monospace; ${isSol ? 'background: #f0fdf4; font-weight: 700; color: #166534;' : ''}">${isSol ? '47,62 €' : '________ €'}</td></tr>
+                                    <tr style="background: #fafafa; font-weight: 700;"><td>= Selbstkosten (SK)</td><td>100 % (= 120 % vom BP)</td><td style="text-align: right; font-family: monospace; ${isSol ? 'background: #f0fdf4; font-weight: 700; color: #166534;' : ''}">${isSol ? '952,38 €' : '________ €'}</td></tr>
+                                    <tr><td>&ndash; Handlungskosten (20 % auf Hundert)</td><td>SK &times; 20 / 120</td><td style="text-align: right; font-family: monospace; ${isSol ? 'background: #f0fdf4; font-weight: 700; color: #166534;' : ''}">${isSol ? '158,73 €' : '________ €'}</td></tr>
+                                    <tr style="background: #fafafa; font-weight: 700;"><td>= Bezugspreis (BP / Einstandspreis)</td><td>100 %</td><td style="text-align: right; font-family: monospace; ${isSol ? 'background: #f0fdf4; font-weight: 700; color: #166534;' : ''}">${isSol ? '793,65 €' : '________ €'}</td></tr>
+                                    <tr><td>&ndash; Bezugskosten</td><td>pauschal abgezogen</td><td style="text-align: right; font-family: monospace;">25,00 €</td></tr>
+                                    <tr style="background: #fafafa; font-weight: 700;"><td>= Bareinkaufspreis (BEP)</td><td>97 % vom ZEP</td><td style="text-align: right; font-family: monospace; ${isSol ? 'background: #f0fdf4; font-weight: 700; color: #166534;' : ''}">${isSol ? '768,65 €' : '________ €'}</td></tr>
+                                    <tr><td>+ Liefererskonto (3 % im Hundert)</td><td>BEP / 97 &times; 3</td><td style="text-align: right; font-family: monospace; ${isSol ? 'background: #f0fdf4; font-weight: 700; color: #166534;' : ''}">${isSol ? '23,77 €' : '________ €'}</td></tr>
+                                    <tr style="background: #fafafa; font-weight: 700;"><td>= Zieleinkaufspreis (ZEP)</td><td>100 % (= 90 % vom LEP)</td><td style="text-align: right; font-family: monospace; ${isSol ? 'background: #f0fdf4; font-weight: 700; color: #166534;' : ''}">${isSol ? '792,42 €' : '________ €'}</td></tr>
+                                    <tr><td>+ Liefererrabatt (10 % im Hundert)</td><td>ZEP / 90 &times; 10</td><td style="text-align: right; font-family: monospace; ${isSol ? 'background: #f0fdf4; font-weight: 700; color: #166534;' : ''}">${isSol ? '88,05 €' : '________ €'}</td></tr>
+                                    <tr style="background: #eff6ff; font-weight: 800; border-top: 2px solid #0f172a;"><td>= Listeneinkaufspreis (LEP)</td><td>100 %</td><td style="text-align: right; font-family: monospace; color: #166534;">${isSol ? '880,47 €' : '________ €'}</td></tr>
+                                </tbody>
+                            </table>
                         </div>
                     ` : ''}
 
                     ${pageIndex === 3 ? `
-                        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1rem; font-size: 0.88rem; line-height: 1.5; margin-bottom: 1rem;">
-                            <strong>Cyber-Physische Systeme &amp; Industrie 4.0 IoT-Anbindung:</strong><br>
-                            &bull; <strong>Protokollstandard:</strong> OPC UA (Open Platform Communications Unified Architecture) für plattformunabhängige M2M-Kommunikation.<br>
-                            &bull; <strong>Publish-Subscribe Telemetrie:</strong> MQTT (Message Queuing Telemetry Transport) mit Broker auf Edge-Gateway.<br>
-                            &bull; <strong>Security &amp; Härtung:</strong> TLS 1.3 Transportverschlüsselung, X.509 Client-Zertifikate, rollenbasierte Autorisierung (RBAC).
+                        <div class="attachment-doc-title">
+                            <i class="fa-solid fa-network-wired" style="color: #0284c7;"></i> Anlage 2 &bull; Netzwerkplan &amp; IPv6-Vorgaben (IT 3)
                         </div>
+                        <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0.75rem; margin-bottom: 1rem;">
+                            ${typeof VisualDiagrams !== "undefined" && VisualDiagrams.getFa230NetzwerkplanSvg ? VisualDiagrams.getFa230NetzwerkplanSvg() : ""}
+                        </div>
+                        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0.9rem; font-size: 0.85rem; line-height: 1.55; color: #1e293b;">
+                            <strong>Technische Netzvorgaben (Anlage 2):</strong><br>
+                            &bull; <strong>Provider-Präfix (Global Unicast):</strong> <code>2001:0db8:00ea:2300::/56</code><br>
+                            &bull; <strong>Admin-PC Subnetz:</strong> <code>2001:0db8:00ea:2301::/64</code><br>
+                            &bull; <strong>WLAN-Subnetz (Produktiv / Gast getrennt per VLAN):</strong> <code>2001:0db8:00ea:2302::/64</code><br>
+                            &bull; <strong>Standard-Gateway (Router):</strong> <code>fe80::1</code> &bull; <strong>DNS-Server:</strong> <code>fe80::d</code><br>
+                            &bull; <strong>Admin-PC Kennung laut Netzplan:</strong> <code>Nr: AB.1001</code> <em>(Hinweis: In IPv6 werden Blöcke mit Doppelpunkt getrennt: <code>:ab:1001</code>, kein Punkt zulässig!)</em>
+                        </div>
+                        ${isSol ? `
+                            <div style="margin-top: 1rem; padding: 0.85rem; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; font-size: 0.84rem; color: #166534; line-height: 1.5;">
+                                <strong>💡 Lösungshinweis IPv6 (Aufgabe 3.4):</strong><br>
+                                &bull; IPv6-Adresse Admin-PC: <code>2001:db8:ea:2301::ab:1001</code><br>
+                                &bull; Präfixlänge: <code>/64</code> &bull; Gateway: <code>fe80::1</code> &bull; DNS: <code>fe80::d</code>
+                            </div>
+                        ` : ''}
                     ` : ''}
 
                     ${pageIndex === 4 ? `
-                        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1rem; font-size: 0.88rem; line-height: 1.5; margin-bottom: 1rem;">
-                            <strong>Projektkalkulation &amp; TCO-Vergleich:</strong><br>
-                            &bull; <strong>Kaufoption:</strong> Hohe Anfangsinvestition (CapEx), Abschreibung über 3 Jahre (AfA), Restwertrisiko.<br>
-                            &bull; <strong>Leasingoption:</strong> Laufende Betriebsausgaben (OpEx), steuerlich sofort abzugsfähig, inkl. Hardware-Refresh und Vor-Ort-Austausch-SLA (Next Business Day).
+                        <div class="attachment-doc-title">
+                            <i class="fa-solid fa-file-csv" style="color: #4f46e5;"></i> Anlage 3 &bull; Auszug Exportdatei <code>bestpos.csv</code> (IT 4)
                         </div>
+                        <p style="font-size: 0.85rem; color: #475569; margin-bottom: 0.75rem; line-height: 1.45;">
+                            Nutze die Spaltenindizes (<code>[2] ArtikelID</code> und <code>[5] Preis</code>) für die Funktion <code>pruefeFehlendenPreis(daten, gesuchteArtikelID)</code>. Zeile 0 ist die Kopfzeile!
+                        </p>
+                        ${renderBestposTable(true)}
+                        ${isSol ? `
+                            <div style="padding: 0.85rem; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; font-size: 0.84rem; color: #166534; line-height: 1.5;">
+                                <strong>💡 Prüffall aus <code>bestpos.csv</code>:</strong> Bei Artikel <code>A1002</code> in Bestellung <code>B1002</code> steht im Preisfeld <code>NULL</code> &rarr; <code>pruefeFehlendenPreis(daten, "A1002")</code> muss <code>True</code> zurückgeben; bei <code>A1001</code> hingegen <code>False</code>.
+                            </div>
+                        ` : ''}
+                    ` : ''}
+
+                    ${pageIndex === 5 ? `
+                        <div class="attachment-doc-title">
+                            <i class="fa-solid fa-database" style="color: #059669;"></i> Anlage 3 &bull; <code>bestpos.csv</code> &amp; Relation <code>Kunde</code> (IT 5)
+                        </div>
+                        <div style="background: #eef2ff; border: 1.5px solid #c7d2fe; border-radius: 8px; padding: 0.85rem; margin-bottom: 1rem; font-size: 0.85rem; color: #312e81; line-height: 1.5;">
+                            <strong>Vorgegebenes Relationenschema für Aufgabe 5.2 (SQL):</strong><br>
+                            <code>Kunde (<u>KundenID [PK]</u>, Name, Straße, Telefonnr, Email, Ortnr [FK])</code>
+                        </div>
+                        <div style="font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 0.5rem;">
+                            Datengrundlage für Aufgabe 5.1 (Normalisierung bis 3NF):
+                        </div>
+                        ${renderBestposTable(false)}
+                        ${isSol ? `
+                            <div style="padding: 0.85rem; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; font-size: 0.84rem; color: #166534; line-height: 1.5;">
+                                <strong>💡 Ziel-Tabellen (3NF) für Aufgabe 5.1:</strong><br>
+                                &bull; <code>Hersteller(<u>HerstellerID</u>, Hersteller)</code><br>
+                                &bull; <code>Artikel(<u>ArtikelID</u>, Artikelbezeichnung, Preis, HerstellerID [FK])</code><br>
+                                &bull; <code>Bestellung(<u>BestellID</u>, Bestelldatum)</code><br>
+                                &bull; <code>Bestellposition(<u>BestellID [FK]</u>, <u>ArtikelID [FK]</u>, Menge)</code>
+                            </div>
+                        ` : ''}
                     ` : ''}
                 </div>
             </div>

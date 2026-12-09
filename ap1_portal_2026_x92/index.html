@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>AP1 Prüfungstrainer - Fachinformatiker</title>
-    <link rel="stylesheet" href="style.css?v=172">
+    <link rel="stylesheet" href="style.css?v=173">
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -119,8 +119,8 @@
             <h1 id="header-main-title"><i class="fa-solid fa-graduation-cap"></i> AP1 Prüfungstrainer</h1>
             <p id="header-main-subtitle">Vorbereitung auf die Abschlussprüfung Teil 1 (Fachinformatiker • nach IHK-Standard • 20 % Gewichtung)</p>
             <div class="header-actions">
-                <button class="header-exam-btn" id="header-exam-overview-btn" onclick="handleHeaderExamButtonClick()" title="Katalog aller 17 Prüfungen (nach Prüfungsstandard) anzeigen & auswählen">
-                    <i class="fa-solid fa-book-bookmark"></i> <span id="header-exam-btn-text">📚 Alle 17 Prüfungen vergleichen &amp; auswählen (1.700 Pkt)</span>
+                <button class="header-exam-btn" id="header-exam-overview-btn" onclick="handleHeaderExamButtonClick()" title="Katalog aller 23 Prüfungen (nach Prüfungsstandard) anzeigen & auswählen">
+                    <i class="fa-solid fa-book-bookmark"></i> <span id="header-exam-btn-text">📚 Alle 23 Prüfungen vergleichen &amp; auswählen (2.300 Pkt)</span>
                 </button>
                 <button class="header-exam-btn" onclick="lockApp()" title="Lernbereich sperren" style="background: rgba(239, 68, 68, 0.1); border: 1.5px solid #ef4444; color: #fca5a5; display: flex; align-items: center; gap: 0.4rem;">
                     <i class="fa-solid fa-lock"></i> 🔒 Sperren
@@ -194,7 +194,7 @@
                     </div>
 
                     <!-- Kachel 4: Rechen- & Einheiten-Trainer -->
-                    <a href="rechentrainer.html?topic=ipv4_special_ranges&v=166" target="_blank" class="special-mini-tile tile-calc" title="Rechentrainer (AP1 / AP2)">
+                    <a href="rechentrainer.html?topic=ipv4_special_ranges&v=173" target="_blank" class="special-mini-tile tile-calc" title="Rechentrainer (AP1 / AP2)">
                         <span class="mini-tile-content">
                             <i class="fa-solid fa-calculator" style="color: #d97706;"></i>
                             <span>Rechentrainer (AP1/AP2)</span>
@@ -264,8 +264,8 @@
                         <button class="filter-btn active" data-theme="all">
                         <i class="fa-solid fa-layer-group"></i> Alle Themen
                     </button>
-                    <button class="filter-btn highlight-letzte-btn" id="open-letzte-ap1-btn" onclick="startExamMode(false, 'exam_24')" title="Original BaWü Frühjahr 2026 mit Anlagen 2 bis 6">
-                        <i class="fa-solid fa-file-lines" style="color: #7c3aed;"></i> Letzte AP1: BaWü 2026
+                    <button class="filter-btn highlight-letzte-btn" id="open-letzte-ap1-btn" onclick="startExamMode(false, 'exam_22')" title="Original BaWü Sommer 2026 (SoftTech Solutions GmbH – FA 230)">
+                        <i class="fa-solid fa-file-lines" style="color: #7c3aed;"></i> Letzte AP1: BaWü Sommer 2026 (SoftTech)
                     </button>
                     <a href="../probeklausur_hotel_city_hof/" target="_blank" class="filter-btn highlight-hotel-btn" id="open-hotel-cityhof-btn" title="Probeklausur Winter 2026/27 (Hotel City Hof)">
                         <i class="fa-solid fa-hotel" style="color: #059669;"></i> Probeklausur: Hotel City Hof ↗
@@ -312,7 +312,7 @@
                     <button class="filter-btn highlight-osi-btn" data-theme="osi" id="osi-filter-btn" style="border: 2px solid #10b981; background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); color: #065f46; font-weight: 700;">
                         <i class="fa-solid fa-layer-group" style="color: #059669;"></i> 📡 OSI-Schichtenmodell
                     </button>
-                    <a href="rechentrainer.html?topic=osi_layers_trainer&v=166" target="_blank" class="filter-btn highlight-osi-trainer-btn" id="open-osi-trainer-btn" style="border: 1px solid #10b981; background: #f0fdf4; color: #047857; text-decoration: none;">
+                    <a href="rechentrainer.html?topic=osi_layers_trainer&v=173" target="_blank" class="filter-btn highlight-osi-trainer-btn" id="open-osi-trainer-btn" style="border: 1px solid #10b981; background: #f0fdf4; color: #047857; text-decoration: none;">
                         <i class="fa-solid fa-graduation-cap" style="color: #059669;"></i> 📡 OSI-Trainer (20 Aufgaben) ↗
                     </a>
                     <button class="filter-btn highlight-bawue-btn" data-theme="bawue-focus" id="bawue-focus-btn">
@@ -378,6 +378,10 @@
                         <!-- BaWü FIAE Original-Aufgaben -->
                         <button class="filter-btn highlight-bawue-btn" data-theme="bawue-fiae" id="bawue-fiae-btn" style="border: 1.5px solid #8b5cf6; background: #faf5ff; color: #6b21a8; font-weight: 700;">
                             <i class="fa-solid fa-wand-magic-sparkles" style="color: #8b5cf6;"></i> ⭐ BaWü FIAE Original-Aufgaben (Kunden-ABC, Algorithmen)
+                        </button>
+
+                        <button class="filter-btn highlight-letzte-btn" id="open-bw-ap2-solartech-btn" onclick="startExamMode(false, 'exam_24')" title="Original BW AP2 Winter 2022/23 (FA 234 – Planen eines Softwareproduktes, SolarTech-Adaption mit Anlagen 2 bis 6)">
+                            <i class="fa-solid fa-file-lines" style="color: #7c3aed;"></i> 🏛️ BW AP2 W22/23: SolarTech (FA 234)
                         </button>
 
                         <!-- 53 Originalprüfungen Button -->
@@ -571,15 +575,14 @@
                         <option value="exam_19">🎯 Prüfung 19: IT-Arbeitsplatz II – Kreativagentur (Desk-Sharing &amp; Zero-Trust)</option>
                         <option value="exam_20">🎯 Prüfung 20: IT-Arbeitsplatz III – CAD-Workstation (ECC, USV &amp; GPO)</option>
                         <option value="exam_21">🎯 Prüfung 21: IT-Arbeitsplatz IV – Klinikverbund (Rollout, PXE &amp; SLA)</option>
-                        <option value="exam_24" selected>🏆 Letzte AP1-Prüfung: Original BaWü Frühjahr 2026 (SolarTech &amp; WLAN – Anlagen 2 bis 6)</option>
+                        <option value="exam_22" selected>🏆 Prüfung 22: Original Baden-Württemberg Sommer 2026 (SoftTech Solutions GmbH – FA 230)</option>
                         <option value="exam_23">🏛️ Prüfung 23: Original BaWü IBBW (DarSys GmbH – IT 1 bis IT 3)</option>
-                        <option value="exam_22">🏆 Prüfung 22: Original Baden-Württemberg Sommer 2026 (SoftTech Solutions GmbH – FA 230)</option>
                         <option value="exam_random">🎲 Dynamische 100-Punkte Zufallsprüfung</option>
                     </select>
                 </div>
 
                 <button class="btn btn-full" id="open-exam-overview-sidebar-btn" style="background: #ecfdf5; border: 1.5px solid #10b981; color: #047857; font-weight: 700; font-size: 0.88rem; padding: 0.55rem; display: flex; align-items: center; justify-content: center; gap: 0.45rem; width: 100%; border-radius: var(--radius); cursor: pointer; margin-bottom: 0.6rem; transition: all 0.2s;">
-                    <i class="fa-solid fa-layer-group"></i> <span id="sidebar-compare-btn-text">📚 Alle 24 Prüfungen vergleichen &amp; wählen</span>
+                    <i class="fa-solid fa-layer-group"></i> <span id="sidebar-compare-btn-text">📚 Alle 23 Prüfungen vergleichen &amp; wählen</span>
                 </button>
 
                 <div style="display: flex; flex-direction: column; gap: 0.5rem;">
@@ -742,14 +745,12 @@
                                 <option value="exam_19">🎯 Prüfung 19: IT-Arbeitsplatz II (Agentur, Desk-Sharing)</option>
                                 <option value="exam_20">🎯 Prüfung 20: IT-Arbeitsplatz III (CAD, USV, GPO)</option>
                                 <option value="exam_21">🎯 Prüfung 21: IT-Arbeitsplatz IV (Rollout, PXE, SLA)</option>
-                                <option value="exam_24" selected>🏆 Letzte AP1-Prüfung: Original BaWü Frühjahr 2026 (SolarTech &amp; WLAN – Anlagen 2 bis 6)</option>
-                                <option value="exam_23">🏛️ Prüfung 23: Original BaWü IBBW (DarSys GmbH – IT 1 bis IT 3)</option>
-                                <option value="exam_22">🏆 Prüfung 22: Original BaWü 2026 (SoftTech – FA 230)</option>
+                                <option value="exam_22" selected>🏆 Prüfung 22: Original BaWü Sommer 2026 (SoftTech – FA 230)</option>
                                 <option value="exam_23">🏛️ Prüfung 23: Original BaWü IBBW (DarSys GmbH – IT 1 bis IT 3)</option>
                                 <option value="exam_random">🎲 Dynamische Zufallsprüfung</option>
                             </select>
                             <button class="btn btn-secondary" id="booklet-overview-btn" title="Katalog aller 23 Prüfungen anzeigen">
-                                <i class="fa-solid fa-layer-group"></i> <span>Übersicht (24)</span>
+                                <i class="fa-solid fa-layer-group"></i> <span>Übersicht (23)</span>
                             </button>
                         </div>
                         <div class="exam-tabs-pills" id="booklet-tab-pills">
@@ -1084,7 +1085,7 @@
             <!-- Navigation Tabs Bar -->
             <div style="display: flex; gap: 0.5rem; background: #f8fafc; border-bottom: 2px solid #e2e8f0; padding: 0.5rem 1.5rem 0 1.5rem; overflow-x: auto;">
                 <button class="ap2-nav-tab active" data-tab="letzte-ap1" onclick="switchAp2Tab('letzte-ap1')" style="padding: 0.75rem 1.1rem; border: none; background: #fffdf5; border-bottom: 3px solid #f59e0b; color: #b45309; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; gap: 0.45rem; white-space: nowrap; border-radius: 6px 6px 0 0;">
-                    <i class="fa-solid fa-star" style="color: #f59e0b;"></i> ⭐ Letzte AP1-Prüfung (Original 2026)
+                    <i class="fa-solid fa-star" style="color: #f59e0b;"></i> 🏛️ BW AP2 W22/23: SolarTech (FA 234)
                 </button>
                 <button class="ap2-nav-tab" data-tab="pb2" onclick="switchAp2Tab('pb2')" style="padding: 0.75rem 1.1rem; border: none; background: none; border-bottom: 3px solid transparent; color: #64748b; font-weight: 600; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; gap: 0.45rem; white-space: nowrap;">
                     <i class="fa-solid fa-server" style="color: #6366f1;"></i> 1. IT-Systeme: Konzept &amp; Admin (PB 2 &bull; 100 Pkt. | 10 %)
@@ -1117,14 +1118,14 @@
                             <div style="flex: 1; min-width: 320px;">
                                 <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
                                     <span style="background: #b45309; color: white; padding: 0.2rem 0.65rem; border-radius: 6px; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;">
-                                        ⭐ Aktuellste Prüfungsunterlagen (Frühjahr 2026)
+                                        🏛️ BW AP2 Winter 2022/23 (FA 234 – Planen)
                                     </span>
                                     <span style="background: #ffffff; color: #b45309; border: 1px solid #f59e0b; padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.78rem; font-weight: 700;">
                                         100 Punkte &bull; 90 Minuten
                                     </span>
                                 </div>
                                 <h3 style="margin: 0.2rem 0 0.4rem 0; font-size: 1.4rem; color: #78350f; font-weight: 800;">
-                                    🏆 Original IHK AP1: SolarTech &amp; EcoPower GmbH
+                                    🏆 BW AP2 FIAE (W22/23): SolarTech &amp; EcoPower GmbH
                                 </h3>
                                 <p style="margin: 0; color: #92400e; font-size: 0.95rem; line-height: 1.45;">
                                     Vollständig digitalisierter Prüfungssatz mit interaktivem Split-Screen: Aufgabe links, amtliche Original-Anlagen 2 bis 6 rechts (mit IHK-Lösung und Scan-Ansicht).
@@ -2524,13 +2525,13 @@ ORDER BY gesamtumsatz DESC;</pre>
     </div>
 
 
-    <script src="diagrams.js?v=172"></script>
-    <script src="exam_data.js?v=172"></script>
-    <script src="questions.js?v=172"></script>
-    <script src="generator.js?v=172"></script>
-    <script src="ap2_bridge.js?v=172"></script>
-    <script src="exam_attachments.js?v=172"></script>
-    <script src="app.js?v=172"></script>
+    <script src="diagrams.js?v=173"></script>
+    <script src="exam_data.js?v=173"></script>
+    <script src="questions.js?v=173"></script>
+    <script src="generator.js?v=173"></script>
+    <script src="ap2_bridge.js?v=173"></script>
+    <script src="exam_attachments.js?v=173"></script>
+    <script src="app.js?v=173"></script>
 
     <!-- PIN Sicherheits-Gatekeeper -->
     <script>

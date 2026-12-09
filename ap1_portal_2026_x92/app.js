@@ -103,7 +103,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const savedPortalMode = localStorage.getItem("portal_exam_mode") || "ap1";
         switchPortalMode(savedPortalMode);
         updateExamSelectorOptions();
-        filterQuestions("all");
         initWhiteboard();
         initRechentrainer();
         initExamOverview();
@@ -190,9 +189,10 @@ document.addEventListener("DOMContentLoaded", () => {
             difficultySelect.addEventListener("change", () => {
                 const selectedDiff = difficultySelect.value;
                 localStorage.setItem("ap1_difficulty_mode", selectedDiff);
-                const activeFilterBtn = themeFiltersContainer ? themeFiltersContainer.querySelector(".filter-btn.active") : null;
-                const currentTheme = activeFilterBtn ? activeFilterBtn.getAttribute("data-theme") : "all";
-                filterQuestions(currentTheme);
+                const activeContainer = (currentPortalMode === "ap2") ? document.getElementById("ap2-filters-container") : document.getElementById("ap1-filters-container");
+                const activeFilterBtn = activeContainer ? activeContainer.querySelector(".filter-btn.active") : null;
+                const activeTheme = activeFilterBtn ? activeFilterBtn.getAttribute("data-theme") : (currentPortalMode === "ap2" ? "ap2-all" : "all");
+                filterQuestions(activeTheme);
             });
         }
         
@@ -202,10 +202,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 localStorage.setItem("ap1_type_mode", selectedMode);
                 initQuestions(selectedMode);
                 
-                // Re-apply the current theme filter
-                const activeFilterBtn = themeFiltersContainer.querySelector(".filter-btn.active");
-                const currentTheme = activeFilterBtn ? activeFilterBtn.getAttribute("data-theme") : "all";
-                filterQuestions(currentTheme);
+                // Re-apply the current theme filter from active portal container
+                const activeContainer = (currentPortalMode === "ap2") ? document.getElementById("ap2-filters-container") : document.getElementById("ap1-filters-container");
+                const activeFilterBtn = activeContainer ? activeContainer.querySelector(".filter-btn.active") : null;
+                const activeTheme = activeFilterBtn ? activeFilterBtn.getAttribute("data-theme") : (currentPortalMode === "ap2" ? "ap2-all" : "all");
+                filterQuestions(activeTheme);
                 
                 alert("Die Übungsaufgaben wurden entsprechend deinen Optionen erfolgreich neu generiert!");
             });
@@ -245,14 +246,15 @@ function initQuestions(typeMode) {
     }
     
     // Filter the static list based on chosen mode
+    const isOpenType = (q) => q && (q.type === "open-text" || q.type === "open-math");
     let filteredStatic = [];
     if (typeMode === "open") {
-        filteredStatic = pool.filter(q => q.type === "open-text");
+        filteredStatic = pool.filter(q => isOpenType(q));
         if (currentPortalMode === "ap2" && filteredStatic.length === 0) {
             filteredStatic = [...pool];
         }
     } else if (typeMode === "standard") {
-        filteredStatic = pool.filter(q => q.type !== "open-text");
+        filteredStatic = pool.filter(q => !isOpenType(q));
         if (currentPortalMode === "ap2" && filteredStatic.length === 0) {
             filteredStatic = [...pool];
         }
@@ -261,9 +263,6 @@ function initQuestions(typeMode) {
     }
     
     questions = [...filteredStatic];
-    if (typeMode === "open") {
-        questions = questions.filter(q => q.type === "open-text");
-    }
     
     // Strict Deduplication: Keine Duplikate im globalen Fragenpool
     const seenGlobalSigs = new Set();
@@ -764,7 +763,7 @@ function filterQuestions(theme) {
                 q.theme === "osi-modell" || 
                 q.isOSI === true || 
                 (q.topic && (
-                    q.topic.toLowerCase().includes("osi") || 
+                    /\bosi\b/i.test(q.topic) ||
                     q.topic.toLowerCase().includes("schichtenmodell") || 
                     q.topic.toLowerCase().includes("kopplungselement") || 
                     q.topic.toLowerCase().includes("transportschicht") || 
@@ -1197,14 +1196,16 @@ function loadQuestion() {
     if (isAnswered) {
         // Restore answered state
         const ans = userAnswers[currentQuestionIndex];
+        const isMc = q.type === "multiple-choice" || q.type === "true-false" || (q.type === "standard" && Array.isArray(q.options));
+        const correctIdx = q.correctAnswer !== undefined ? q.correctAnswer : q.answer;
         
-        if (q.type === "multiple-choice" || q.type === "true-false") {
+        if (isMc) {
             q.options.forEach((opt, idx) => {
                 const btn = document.createElement("button");
                 btn.className = "answer-option disabled";
                 
                 const isSelected = idx === ans.selectedIndex;
-                const isCorrect = idx === q.correctAnswer;
+                const isCorrect = idx === correctIdx;
                 
                 if (isCorrect) {
                     btn.classList.add("correct");
@@ -1233,49 +1234,8 @@ function loadQuestion() {
             
             const correctText = ans.isCorrect ? "" : `Richtige Antwort(en): ${q.correctAnswers.join(" oder ")}`;
             showFeedback(ans.isCorrect, q.explanation, correctText);
-        } else if (q.type === "open-text") {
-            const modelAnswerTitle = document.createElement("div");
-            modelAnswerTitle.className = "model-answer-title";
-            modelAnswerTitle.innerHTML = "<strong>Vergleich mit der Musterlösung:</strong>";
-            
-            const solSvg = (typeof VisualDiagrams !== "undefined" && VisualDiagrams.getAutoDiagramSvg) 
-                ? VisualDiagrams.getAutoDiagramSvg(q) 
-                : (q.solutionDiagramSvg || (q.isDiagram ? q.diagramSvg : null));
-            const diagSvgHTML = solSvg ? `
-                <div class="svg-diagram-wrapper" style="margin-top: 1rem; border-color: #86efac; background: #f0fdf4;">
-                    <span class="solution-diagram-badge"><i class="fa-solid fa-circle-check"></i> Grafische Musterlösung / Tabellenschema:</span>
-                    ${solSvg}
-                    ${q.solutionDiagramCaption ? `<div class="diagram-caption">${escapeHtml(q.solutionDiagramCaption)}</div>` : ''}
-                </div>
-            ` : '';
-            
-            const modelAnswerBody = document.createElement("div");
-            modelAnswerBody.className = "model-answer-body";
-            modelAnswerBody.innerHTML = `
-                <div class="user-typed-preview">
-                    <strong>Deine Antwort:</strong><br>
-                    ${escapeHtml(ans.typed).replace(/\n/g, "<br>")}
-                </div>
-                <div class="musterloesung-text">
-                    <strong>Musterlösung:</strong><br>
-                    ${escapeHtml(q.musterloesung || q.correctAnswer || "").replace(/\n/g, "<br>")}
-                </div>
-                ${diagSvgHTML}
-            `;
-            
-            const statusText = document.createElement("div");
-            statusText.style.fontWeight = "bold";
-            statusText.style.marginTop = "1rem";
-            statusText.style.textAlign = "center";
-            statusText.style.color = ans.isCorrect ? "#2f855a" : "#c53030";
-            statusText.innerHTML = ans.isCorrect 
-                ? '<i class="fa-solid fa-circle-check"></i> Du hast diese Antwort als RICHTIG bewertet.' 
-                : '<i class="fa-solid fa-circle-xmark"></i> Du hast diese Antwort als FALSCH bewertet.';
-            
-            answersContainer.appendChild(modelAnswerTitle);
-            answersContainer.appendChild(modelAnswerBody);
-            answersContainer.appendChild(statusText);
-            
+        } else if (q.type === "open-text" || q.type === "open-math") {
+            renderOpenTextModelAnswerView(q, ans.typed, ans.isCorrect);
             showFeedback(ans.isCorrect, q.explanation, ans.isCorrect ? "Du hattest diese Frage gewusst." : "Du hattest diese Frage nicht gewusst.");
         }
         
@@ -1284,7 +1244,7 @@ function loadQuestion() {
         nextBtn.innerHTML = 'Nächste <i class="fa-solid fa-arrow-right"></i>';
     } else {
         // Render empty state to be answered
-        if (q.type === "multiple-choice" || q.type === "true-false") {
+        if (q.type === "multiple-choice" || q.type === "true-false" || (q.type === "standard" && Array.isArray(q.options))) {
             q.options.forEach((opt, idx) => {
                 const btn = document.createElement("button");
                 btn.className = "answer-option";
@@ -1320,7 +1280,7 @@ function loadQuestion() {
             
             nextBtn.style.display = "inline-flex";
             nextBtn.innerHTML = 'Überspringen <i class="fa-solid fa-angles-right"></i>';
-        } else if (q.type === "open-text") {
+        } else if (q.type === "open-text" || q.type === "open-math") {
             const inputContainer = document.createElement("div");
             inputContainer.className = "text-answer-container";
             
@@ -1349,7 +1309,8 @@ function handleSelectOption(selectedBtn, selectedIndex) {
     
     allOptions.forEach(opt => opt.classList.add("disabled"));
     
-    const isCorrect = selectedIndex === q.correctAnswer;
+    const correctIdx = q.correctAnswer !== undefined ? q.correctAnswer : q.answer;
+    const isCorrect = selectedIndex === correctIdx;
     
     answeredQuestions[currentQuestionIndex] = true;
     userAnswers[currentQuestionIndex] = {
@@ -1366,9 +1327,11 @@ function handleSelectOption(selectedBtn, selectedIndex) {
         selectedBtn.classList.add("wrong");
         selectedBtn.querySelector(".opt-marker").innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
         
-        const correctBtn = allOptions[q.correctAnswer];
-        correctBtn.classList.add("correct");
-        correctBtn.querySelector(".opt-marker").innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+        const correctBtn = allOptions[correctIdx];
+        if (correctBtn) {
+            correctBtn.classList.add("correct");
+            correctBtn.querySelector(".opt-marker").innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+        }
         
         updateScore(false);
         showFeedback(false, q.explanation);
@@ -1414,22 +1377,27 @@ function checkTextInputAnswer(userAnswer) {
     renderQuestionGrid();
 }
 
-// Show the model solution for open text questions and render rating buttons
-function showOpenTextSolution() {
-    const q = filteredQuestions[currentQuestionIndex];
-    const textarea = document.getElementById("open-text-input");
-    const userAnswer = textarea.value.trim() || "(Keine Antwort eingegeben)";
-    
+// Safely resolve model solution text across all question schema variants
+function getModelSolutionText(q) {
+    if (!q) return "";
+    let raw = q.musterloesung || q.sampleSolution || q.solution || q.modelAnswer || (typeof q.correctAnswer === "string" ? q.correctAnswer : "") || q.explanation || "";
+    raw = String(raw).trim();
+    raw = raw.replace(/^Musterlösung\s*:\s*/i, "");
+    return raw || "Siehe Erklärung unten.";
+}
+
+// Render open-text model solution view (used both during self-grading and after grading)
+function renderOpenTextModelAnswerView(q, userAnswer, gradedResult = null) {
     answersContainer.innerHTML = "";
-    submitBtn.style.display = "none";
-    nextBtn.style.display = "none"; // Hide Skip while self-grading
-    
+
     const modelAnswerTitle = document.createElement("div");
     modelAnswerTitle.className = "model-answer-title";
-    modelAnswerTitle.innerHTML = "<strong>Vergleiche deine Antwort mit der Musterlösung:</strong>";
-    
-    const solSvg = (typeof VisualDiagrams !== "undefined" && VisualDiagrams.getAutoDiagramSvg) 
-        ? VisualDiagrams.getAutoDiagramSvg(q) 
+    modelAnswerTitle.innerHTML = gradedResult === null
+        ? "<strong>Vergleiche deine Antwort mit der Musterlösung:</strong>"
+        : "<strong>Vergleich mit der Musterlösung:</strong>";
+
+    const solSvg = (typeof VisualDiagrams !== "undefined" && VisualDiagrams.getAutoDiagramSvg)
+        ? VisualDiagrams.getAutoDiagramSvg(q)
         : (q.solutionDiagramSvg || (q.isDiagram ? q.diagramSvg : null));
     const diagSvgHTML = solSvg ? `
         <div class="svg-diagram-wrapper" style="margin-top: 1rem; border-color: #86efac; background: #f0fdf4;">
@@ -1438,20 +1406,48 @@ function showOpenTextSolution() {
             ${q.solutionDiagramCaption ? `<div class="diagram-caption">${escapeHtml(q.solutionDiagramCaption)}</div>` : ''}
         </div>
     ` : '';
-    
+
+    const solutionText = getModelSolutionText(q);
     const modelAnswerBody = document.createElement("div");
     modelAnswerBody.className = "model-answer-body";
     modelAnswerBody.innerHTML = `
         <div class="user-typed-preview">
             <strong>Deine Antwort:</strong><br>
-            ${escapeHtml(userAnswer).replace(/\n/g, "<br>")}
+            ${escapeHtml(userAnswer || "(Keine Antwort eingegeben)").replace(/\n/g, "<br>")}
         </div>
         <div class="musterloesung-text">
             <strong>Musterlösung:</strong><br>
-            ${escapeHtml(q.musterloesung || q.correctAnswer || "").replace(/\n/g, "<br>")}
+            ${formatQuestionText(solutionText)}
         </div>
         ${diagSvgHTML}
     `;
+
+    answersContainer.appendChild(modelAnswerTitle);
+    answersContainer.appendChild(modelAnswerBody);
+
+    if (gradedResult !== null) {
+        const statusText = document.createElement("div");
+        statusText.style.fontWeight = "bold";
+        statusText.style.marginTop = "1rem";
+        statusText.style.textAlign = "center";
+        statusText.style.color = gradedResult ? "#2f855a" : "#c53030";
+        statusText.innerHTML = gradedResult
+            ? '<i class="fa-solid fa-circle-check"></i> Du hast diese Antwort als RICHTIG bewertet.'
+            : '<i class="fa-solid fa-circle-xmark"></i> Du hast diese Antwort als FALSCH bewertet.';
+        answersContainer.appendChild(statusText);
+    }
+}
+
+// Show the model solution for open text questions and render rating buttons
+function showOpenTextSolution() {
+    const q = filteredQuestions[currentQuestionIndex];
+    const textarea = document.getElementById("open-text-input");
+    const userAnswer = (textarea ? textarea.value.trim() : "") || "(Keine Antwort eingegeben)";
+    
+    submitBtn.style.display = "none";
+    nextBtn.style.display = "none"; // Hide Skip while self-grading
+    
+    renderOpenTextModelAnswerView(q, userAnswer, null);
     
     const ratingContainer = document.createElement("div");
     ratingContainer.className = "rating-container";
@@ -1476,21 +1472,21 @@ function showOpenTextSolution() {
     ratingContainer.appendChild(correctBtn);
     ratingContainer.appendChild(wrongBtn);
     
-    answersContainer.appendChild(modelAnswerTitle);
-    answersContainer.appendChild(modelAnswerBody);
     answersContainer.appendChild(ratingContainer);
 }
 
 // Handle self-graded open-text result
 function handleOpenTextResult(isCorrect, userAnswer) {
     const q = filteredQuestions[currentQuestionIndex];
-    answersContainer.innerHTML = "";
     
     answeredQuestions[currentQuestionIndex] = true;
     userAnswers[currentQuestionIndex] = {
         typed: userAnswer,
         isCorrect: isCorrect
     };
+    
+    // Keep the user's answer & Musterlösung visible after self-grading
+    renderOpenTextModelAnswerView(q, userAnswer, isCorrect);
     
     updateScore(isCorrect);
     showFeedback(isCorrect, q.explanation, isCorrect ? "Sehr gut! Du hast deine Antwort als richtig bewertet." : "Kein Problem! Verinnerliche die Musterlösung für das nächste Mal.");
@@ -1638,9 +1634,18 @@ function getThemeLabel(key) {
         subnetting: "🌐 IPv4 & IPv6 Subnetting (Gleich groß & VLSM)",
         "ipv4-ipv6": "🌐 IPv4 & IPv6 Subnetting (Gleich groß & VLSM)",
         pseudocode: "💻 Coding & Pseudocode (Algorithmen & Logik)",
-        pruefungsblatt: "💻 Coding & Pseudocode (Algorithmen & Logik)",
         "hard-mode": "🔥 Prüfungsschwerpunkte (Schwer)",
-        hard: "🔥 Prüfungsschwerpunkte (Schwer)"
+        hard: "🔥 Prüfungsschwerpunkte (Schwer)",
+        "ap2-all": "🎓 AP2 FIAE (Alle Prüfungsbereiche)",
+        "pb2-fiae-software": "📱 PB 2: Planen eines Softwareproduktes (FIAE)",
+        "pb2-software": "📱 PB 2: Planen eines Softwareproduktes (FIAE)",
+        "pb3-fiae-algo": "💻 PB 3: Algorithmen & Logik (FIAE)",
+        "pb3-algo": "💻 PB 3: Algorithmen & Logik (FIAE)",
+        "pb4-wiso": "⚖️ PB 4: Wirtschafts- & Sozialkunde (WiSo)",
+        "fiae-diagrams": "📐 PB 2/3: UML-Diagramme & Modellierung (FIAE)",
+        "fiae-testing": "🧪 PB 3: Software-Testen & Clean Code (FIAE)",
+        "bawue-fiae": "🏛️ BaWü FIAE Original-Aufgaben",
+        "bawue-ap2": "🏛️ BaWü AP2 Original-Aufgaben"
     };
     return labels[key] || key;
 }
@@ -1707,7 +1712,7 @@ function startExamMode(simulation, forcedSetId) {
 
     // Determine chosen exam set from parameter or sidebar dropdown
     const sidebarSelect = document.getElementById("sidebar-exam-set-select");
-    const defaultSetId = (currentPortalMode === "ap2") ? "exam_ap2_1" : "exam_24";
+    const defaultSetId = (currentPortalMode === "ap2") ? "exam_ap2_1" : "exam_22";
     const chosenSetId = forcedSetId || (sidebarSelect && sidebarSelect.value ? sidebarSelect.value : defaultSetId);
 
     loadExamSetById(chosenSetId);
@@ -2174,11 +2179,13 @@ function renderDeckblatt(container) {
         `;
     }
 
+    const isAp2Exam = activeExamSet && activeExamSet.examLevel === "ap2";
+
     container.innerHTML = `
         <div class="exam-paper-sheet">
             <!-- Header bar -->
             <div class="exam-paper-header">
-                <span>Abschlussprüfung Teil 1 • IT-Berufe (Simulation)</span>
+                <span>${isAp2Exam ? "Abschlussprüfung Teil 2 (AP2 FIAE) • Simulation" : "Abschlussprüfung Teil 1 • IT-Berufe (Simulation)"}</span>
                 <span>Termin: ${escapeHtml(examCandidateInfo.termin)}</span>
                 <span>Prüfungszeit: 90 Minuten</span>
             </div>
@@ -2214,10 +2221,10 @@ function renderDeckblatt(container) {
                 <!-- Exam Title Area -->
                 <div class="deckblatt-title-area">
                     <div style="font-size: 0.88rem; font-weight: bold; text-transform: uppercase; color: #475569; letter-spacing: 0.04em; margin-bottom: 4px;">
-                        Übungsaufgaben nach bundesweitem AP1-Prüfungsstandard (IHK-orientiert)
+                        ${isAp2Exam ? "Übungsaufgaben nach IHK / BaWü AP2-FIAE-Prüfungsstandard" : "Übungsaufgaben nach bundesweitem AP1-Prüfungsstandard (IHK-orientiert)"}
                     </div>
-                    <div class="deckblatt-exam-title">Abschlussprüfung Teil 1 (AP1) • Simulation</div>
-                    <div class="deckblatt-exam-subtitle">Einrichten eines IT-gestützten Arbeitsplatzes</div>
+                    <div class="deckblatt-exam-title">${isAp2Exam ? "Abschlussprüfung Teil 2 (AP2 FIAE) • Simulation" : "Abschlussprüfung Teil 1 (AP1) • Simulation"}</div>
+                    <div class="deckblatt-exam-subtitle">${isAp2Exam ? escapeHtml(activeExamSet.subtitle || "Fachinformatiker Anwendungsentwicklung") : "Einrichten eines IT-gestützten Arbeitsplatzes"}</div>
                     <div style="font-size: 1.05rem; font-weight: 700; color: #0284c7; margin-top: 6px;">
                         ${escapeHtml(activeExamSet.title)}
                     </div>
@@ -2351,8 +2358,8 @@ function renderDeckblatt(container) {
 
             <!-- Page Footer -->
             <div class="exam-paper-footer">
-                <span>AP1-Prüfungssimulation • IT-Berufe (Kammer-Standard)</span>
-                <span>Deckblatt (Seite 1 von 5)</span>
+                <span>${isAp2Exam ? 'AP2-Prüfungssimulation (FIAE)' : 'AP1-Prüfungssimulation'} • IT-Berufe (Kammer-Standard)</span>
+                <span>Deckblatt (Seite 1 von ${activeExamSet.tasks.length + 1})</span>
                 <span>Weiterblättern zur 1. Aufgabe →</span>
             </div>
         </div>
@@ -2581,20 +2588,43 @@ function renderTaskPage(container, pageIndex) {
             `;
         }
 
-        // Model Solution Box if submitted
+        // Model Solution Box (always visible after submit; toggleable during non-timed practice mode)
+        const subSolText = sub.solution || sub.musterloesung || "";
+        const hasSubSolution = Boolean(subSolText || sub.solutionSvgIllustration);
         let solutionHtml = "";
-        if (isExamSubmitted && sub.solution) {
+        if (hasSubSolution && isExamSubmitted) {
             solutionHtml = `
                 <div class="exam-solution-box">
                     <h5><i class="fa-solid fa-circle-check"></i> Musterlösung &amp; Bewertungshinweise (${sub.points} Punkte):</h5>
                     ${sub.solutionSvgIllustration ? `<div style="margin: 12px 0;">${sub.solutionSvgIllustration}</div>` : ""}
-                    <div class="exam-solution-body" style="white-space: pre-line;">${escapeHtml(sub.solution)}</div>
+                    <div class="exam-solution-body" style="white-space: pre-line;">${escapeHtml(subSolText)}</div>
                     <div style="margin-top: 8px; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed #86efac; padding-top: 6px;">
                         <span style="font-size: 0.82rem; font-weight: 700; color: #15803d;">Punkte für Teilaufgabe im Korrekturrand vergeben:</span>
                         <div style="display: flex; gap: 4px;">
                             <button class="btn btn-secondary" style="padding: 2px 8px; font-size: 0.8rem;" onclick="updateSubtaskScore('${sub.id}', 0, ${sub.points})">0 Pkt</button>
                             <button class="btn btn-secondary" style="padding: 2px 8px; font-size: 0.8rem;" onclick="updateSubtaskScore('${sub.id}', Math.round(${sub.points}/2), ${sub.points})">Halbe Pkt</button>
                             <button class="btn btn-primary" style="padding: 2px 8px; font-size: 0.8rem;" onclick="updateSubtaskScore('${sub.id}', ${sub.points}, ${sub.points})">Volle ${sub.points} Pkt</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else if (hasSubSolution && !isSimulationMode) {
+            solutionHtml = `
+                <div style="margin-top: 8px;">
+                    <button type="button" class="btn btn-secondary" id="exam-sol-btn-${sub.id}" onclick="toggleExamSubtaskSolution('${sub.id}')" style="font-size: 0.82rem; padding: 4px 10px; border: 1px solid #16a34a; color: #15803d; background: #f0fdf4;">
+                        <i class="fa-solid fa-eye"></i> Musterlösung prüfen
+                    </button>
+                    <div class="exam-solution-box" id="exam-sol-box-${sub.id}" style="display: none; margin-top: 6px;">
+                        <h5><i class="fa-solid fa-circle-check"></i> Musterlösung &amp; Bewertungshinweise (${sub.points} Punkte):</h5>
+                        ${sub.solutionSvgIllustration ? `<div style="margin: 12px 0;">${sub.solutionSvgIllustration}</div>` : ""}
+                        <div class="exam-solution-body" style="white-space: pre-line;">${escapeHtml(subSolText)}</div>
+                        <div style="margin-top: 8px; display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed #86efac; padding-top: 6px;">
+                            <span style="font-size: 0.82rem; font-weight: 700; color: #15803d;">Selbstbewertung (Korrekturrand):</span>
+                            <div style="display: flex; gap: 4px;">
+                                <button class="btn btn-secondary" style="padding: 2px 8px; font-size: 0.8rem;" onclick="updateSubtaskScore('${sub.id}', 0, ${sub.points})">0 Pkt</button>
+                                <button class="btn btn-secondary" style="padding: 2px 8px; font-size: 0.8rem;" onclick="updateSubtaskScore('${sub.id}', Math.round(${sub.points}/2), ${sub.points})">Halbe Pkt</button>
+                                <button class="btn btn-primary" style="padding: 2px 8px; font-size: 0.8rem;" onclick="updateSubtaskScore('${sub.id}', ${sub.points}, ${sub.points})">Volle ${sub.points} Pkt</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2620,13 +2650,15 @@ function renderTaskPage(container, pageIndex) {
         `;
     });
 
+    const totalPages = activeExamSet.tasks.length + 1;
+    const examTypeLabel = activeExamSet.examLevel === "ap2" ? "AP2-Prüfungssimulation (FIAE)" : "AP1-Prüfungssimulation";
     container.innerHTML = `
         <div class="exam-paper-sheet">
             <!-- Header bar -->
             <div class="exam-paper-header">
-                <span>Prüfungssimulation AP1 • Fachinformatiker/-in</span>
+                <span>${examTypeLabel} • Fachinformatiker/-in</span>
                 <span>${task.title.split(':')[0]}</span>
-                <span>Seite ${pageIndex + 1} von 5</span>
+                <span>Seite ${pageIndex + 1} von ${totalPages}</span>
             </div>
 
             <!-- Sheet Main (Two Columns) -->
@@ -2647,12 +2679,27 @@ function renderTaskPage(container, pageIndex) {
 
             <!-- Page Footer -->
             <div class="exam-paper-footer">
-                <span>AP1-Prüfungssimulation • ${escapeHtml(activeExamSet.title.split(':')[0])}</span>
-                <span>${pageIndex < 4 ? 'Fortsetzung ' + (pageIndex + 1) + '. Aufgabe →' : 'Ende der Prüfungsaufgaben'}</span>
+                <span>${examTypeLabel} • ${escapeHtml(activeExamSet.title.split(':')[0])}</span>
+                <span>${pageIndex < activeExamSet.tasks.length ? 'Fortsetzung ' + (pageIndex + 1) + '. Aufgabe →' : 'Ende der Prüfungsaufgaben'}</span>
             </div>
         </div>
     `;
 }
+
+// Toggle individual subtask model solution during non-timed practice mode
+function toggleExamSubtaskSolution(subId) {
+    const box = document.getElementById(`exam-sol-box-${subId}`);
+    const btn = document.getElementById(`exam-sol-btn-${subId}`);
+    if (!box) return;
+    const isHidden = box.style.display === "none" || !box.style.display;
+    box.style.display = isHidden ? "block" : "none";
+    if (btn) {
+        btn.innerHTML = isHidden
+            ? '<i class="fa-solid fa-eye-slash"></i> Musterlösung ausblenden'
+            : '<i class="fa-solid fa-eye"></i> Musterlösung prüfen';
+    }
+}
+window.toggleExamSubtaskSolution = toggleExamSubtaskSolution;
 
 // Saves a subtask's user answer in memory
 function saveSubtaskAnswer(key, value) {
@@ -2719,60 +2766,57 @@ function autoGradeSubtask(sub) {
     const maxPts = sub.points || 0;
     if (maxPts <= 0) return 0;
 
+    // A) Zuordnungstabellen & Rechentabellen (gespeichert unter `${sub.id}_tbl_${rIdx}_${cIdx}`)
+    if ((sub.type === "table" || sub.tableConfig) && sub.tableConfig && sub.tableConfig.rows) {
+        const cfg = sub.tableConfig;
+        const isMatching = cfg.type === "matching";
+        const targetCols = cfg.targetCols || (cfg.targetCol !== undefined ? [cfg.targetCol] : (isMatching ? [0] : []));
+        let gradableCells = 0;
+        let correctCells = 0;
+
+        cfg.rows.forEach((row, rIdx) => {
+            if (!Array.isArray(row)) return;
+            row.forEach((cell, cIdx) => {
+                const solKey = `${rIdx}_${cIdx}`;
+                const expectedVal = (cfg.solutions && cfg.solutions[solKey] !== undefined)
+                    ? String(cfg.solutions[solKey]).trim()
+                    : String(cell || "").trim();
+                const isSlash = cell === "/" || expectedVal === "/";
+                const isMatchingTarget = isMatching && targetCols.includes(cIdx);
+                const isBlankInput = !isMatching && cell === "";
+
+                if (!isSlash && (isMatchingTarget || isBlankInput)) {
+                    gradableCells++;
+                    const cellKey = `${sub.id}_tbl_${rIdx}_${cIdx}`;
+                    const rawVal = examAnswersData[cellKey] !== undefined ? String(examAnswersData[cellKey]).trim() : "";
+                    if (!rawVal) return;
+
+                    if (isMatchingTarget) {
+                        if (rawVal === expectedVal) correctCells++;
+                    } else {
+                        const userNorm = rawVal.toLowerCase().replace(/[\s\.,€\/]/g, "");
+                        const expNorm = expectedVal.toLowerCase().replace(/[\s\.,€\/]/g, "");
+                        if (userNorm && (userNorm === expNorm || expNorm.includes(userNorm))) {
+                            correctCells++;
+                        }
+                    }
+                }
+            });
+        });
+
+        if (gradableCells > 0) {
+            return Math.min(maxPts, Math.round((correctCells / gradableCells) * maxPts * 10) / 10);
+        }
+    }
+
     const userVal = examAnswersData[sub.id];
     if (userVal === undefined || userVal === null) return 0;
 
     const userStr = typeof userVal === "string" ? userVal.trim() : JSON.stringify(userVal);
     if (!userStr || userStr.length < 3) return 0;
 
-    // A) Zuordnungstabellen
-    if (sub.type === "table" || sub.tableConfig) {
-        let correctCells = 0;
-        let totalCells = 1;
-        if (sub.tableConfig && sub.tableConfig.rows) {
-            totalCells = sub.tableConfig.rows.length;
-            let cellsAnswered = 0;
-            
-            // Check individual cell keys in examAnswersData
-            sub.tableConfig.rows.forEach((r, rIdx) => {
-                const cols = sub.tableConfig.columns || [""];
-                cols.forEach((_, cIdx) => {
-                    const cellKey = `${sub.id}_${rIdx}_${cIdx}`;
-                    const cVal = (examAnswersData[cellKey] || "").toString().toLowerCase().trim();
-                    if (cVal.length > 1) {
-                        cellsAnswered++;
-                        if (sub.solution && sub.solution.toLowerCase().includes(cVal)) {
-                            correctCells++;
-                        }
-                    }
-                });
-            });
-
-            if (typeof userVal === "object") {
-                Object.keys(userVal).forEach(k => {
-                    const cellVal = (userVal[k] || "").toLowerCase().trim();
-                    if (cellVal.length > 1 && sub.solution && sub.solution.toLowerCase().includes(cellVal)) {
-                        correctCells++;
-                    }
-                });
-            } else if (typeof userVal === "string" && userVal.length > 5) {
-                sub.tableConfig.rows.forEach(r => {
-                    const rowText = (Array.isArray(r) ? r.join(" ") : String(r)).toLowerCase();
-                    const words = rowText.split(/\s+/).filter(w => w.length > 3);
-                    if (words.some(w => userStr.toLowerCase().includes(w))) {
-                        correctCells++;
-                    }
-                });
-            }
-            if (correctCells === 0 && (cellsAnswered > 0 || userStr.length > 10)) {
-                correctCells = Math.max(1, Math.round(totalCells * 0.45));
-            }
-            return Math.min(maxPts, Math.round((correctCells / totalCells) * maxPts * 10) / 10);
-        }
-    }
-
     // B) Freitext (lines) & Rechengitter (math-grid)
-    const solText = sub.solution || "";
+    const solText = sub.solution || sub.musterloesung || "";
     if (!solText) {
         return Math.min(maxPts, Math.round(maxPts * Math.min(1.0, userStr.length / 120) * 0.7 * 10) / 10);
     }
@@ -3491,14 +3535,13 @@ function initRechentrainer() {
 // ==========================================================================
 function initExamOverview() {
     const modal = document.getElementById("exam-overview-modal");
-    const openHeaderBtn = document.getElementById("header-exam-overview-btn");
     const openSidebarBtn = document.getElementById("open-exam-overview-sidebar-btn");
     const openBookletBtn = document.getElementById("booklet-overview-btn");
     const closeBtn = document.getElementById("close-exam-overview-btn");
     const backdrop = document.getElementById("exam-overview-backdrop");
     const searchInput = document.getElementById("exam-catalog-search-input");
 
-    if (openHeaderBtn) openHeaderBtn.addEventListener("click", openExamOverviewModal);
+    // Note: header-exam-overview-btn already uses onclick="handleHeaderExamButtonClick()" in index.html
     if (openSidebarBtn) openSidebarBtn.addEventListener("click", openExamOverviewModal);
     if (openBookletBtn) openBookletBtn.addEventListener("click", openExamOverviewModal);
     if (closeBtn) closeBtn.addEventListener("click", closeExamOverviewModal);
@@ -3812,9 +3855,9 @@ function updateExamSelectorOptions() {
 
     if (currentPortalMode === "ap2") {
         if (simTitle) simTitle.innerHTML = `<i class="fa-solid fa-graduation-cap"></i> AP2 FIAE Prüfungssimulation`;
-        if (simDesc) simDesc.textContent = "Trainiere 5 vollwertige 100-Punkte-Abschlussprüfungen Teil 2 (FIAE: PB 2, PB 3, PB 4 & ganzheitlich).";
+        if (simDesc) simDesc.textContent = "Trainiere 6 vollwertige 100-Punkte-Abschlussprüfungen Teil 2 (FIAE: PB 2, PB 3, PB 4, BW W22/23 & ganzheitlich).";
         if (simLabel) simLabel.textContent = "AP2 FIAE Prüfungssatz wählen (100 Pkt):";
-        if (compareBtnText) compareBtnText.innerHTML = "📚 Alle 5 AP2 FIAE Prüfungen vergleichen &amp; wählen";
+        if (compareBtnText) compareBtnText.innerHTML = "📚 Alle 6 AP2 FIAE Prüfungen vergleichen &amp; wählen";
         if (simCard) {
             simCard.style.borderColor = "#7c3aed";
             simCard.style.boxShadow = "0 4px 12px rgba(124, 58, 237, 0.15)";
@@ -3824,6 +3867,7 @@ function updateExamSelectorOptions() {
 
         // Populate AP2 options
         const ap2Options = [
+            { value: "exam_24", text: "🏛️ AP2-BW (W22/23): FA 234 – Planen eines Softwareproduktes (SolarTech, Anlagen 2–6)" },
             { value: "exam_ap2_1", text: "📋 AP2-1: PB 2 – Planen eines Softwareproduktes (100 Pkt)" },
             { value: "exam_ap2_2", text: "📋 AP2-2: PB 3 – Entwicklung und Umsetzung von Algorithmen (100 Pkt)" },
             { value: "exam_ap2_3", text: "📋 AP2-3: PB 4 – Wirtschafts- und Sozialkunde (100 Pkt)" },
@@ -3833,6 +3877,7 @@ function updateExamSelectorOptions() {
         ];
 
         const ap2BookletOptions = [
+            { value: "exam_24", text: "AP2-BW (W22/23): SolarTech FA 234 (100 Pkt)" },
             { value: "exam_ap2_1", text: "AP2-1: PB 2 – Softwareprodukt (100 Pkt)" },
             { value: "exam_ap2_2", text: "AP2-2: PB 3 – Algorithmen (100 Pkt)" },
             { value: "exam_ap2_3", text: "AP2-3: PB 4 – WiSo (100 Pkt)" },
@@ -3844,18 +3889,18 @@ function updateExamSelectorOptions() {
         if (sidebarSelect) {
             const currentVal = sidebarSelect.value;
             sidebarSelect.innerHTML = ap2Options.map(o => `<option value="${o.value}">${o.text}</option>`).join("");
-            sidebarSelect.value = (currentVal && currentVal.startsWith("exam_ap2")) ? currentVal : "exam_ap2_1";
+            sidebarSelect.value = (currentVal && (currentVal.startsWith("exam_ap2") || currentVal === "exam_24")) ? currentVal : "exam_ap2_1";
         }
         if (bookletSelect) {
             const currentVal = bookletSelect.value;
             bookletSelect.innerHTML = ap2BookletOptions.map(o => `<option value="${o.value}">${o.text}</option>`).join("");
-            bookletSelect.value = (currentVal && currentVal.startsWith("exam_ap2")) ? currentVal : "exam_ap2_1";
+            bookletSelect.value = (currentVal && (currentVal.startsWith("exam_ap2") || currentVal === "exam_24")) ? currentVal : "exam_ap2_1";
         }
     } else {
         if (simTitle) simTitle.innerHTML = `<i class="fa-solid fa-file-signature"></i> Prüfungssimulation (IHK-orientiert)`;
-        if (simDesc) simDesc.textContent = "Trainiere 24 vollwertige 100-Punkte-Prüfungen nach bundesweitem Kammer-Standard (inkl. BaWü FA 230).";
+        if (simDesc) simDesc.textContent = "Trainiere 23 vollwertige 100-Punkte-Prüfungen nach bundesweitem Kammer-Standard (inkl. BaWü FA 230).";
         if (simLabel) simLabel.textContent = "Prüfungssatz wählen (100 Pkt):";
-        if (compareBtnText) compareBtnText.innerHTML = "📚 Alle 24 Prüfungen vergleichen &amp; wählen";
+        if (compareBtnText) compareBtnText.innerHTML = "📚 Alle 23 Prüfungen vergleichen &amp; wählen";
         if (simCard) {
             simCard.style.borderColor = "#10b981";
             simCard.style.boxShadow = "0 4px 6px -1px rgba(16, 185, 129, 0.1)";
@@ -3865,9 +3910,8 @@ function updateExamSelectorOptions() {
 
         // Populate AP1 options
         const ap1Options = [
-            { value: "exam_24", text: "🏆 Letzte AP1-Prüfung: Original BaWü Frühjahr 2026 (SolarTech & WLAN)" },
-            { value: "exam_23", text: "🏛️ Prüfung 23: Original BaWü IBBW (DarSys GmbH – IT 1 bis IT 3)" },
             { value: "exam_22", text: "🏆 Prüfung 22: Original Baden-Württemberg Sommer 2026 (SoftTech Solutions GmbH – FA 230)" },
+            { value: "exam_23", text: "🏛️ Prüfung 23: Original BaWü IBBW (DarSys GmbH – IT 1 bis IT 3)" },
             { value: "exam_1", text: "📋 Prüfung 1: Smart-Home & Web-Plattform" },
             { value: "exam_2", text: "📋 Prüfung 2: Logistikzentrum & 4K-Kameras" },
             { value: "exam_3", text: "📋 Prüfung 3: Apothekengruppe & Belege" },
@@ -3893,9 +3937,8 @@ function updateExamSelectorOptions() {
         ];
 
         const ap1BookletOptions = [
-            { value: "exam_24", text: "Prüfung 24: BaWü Frühjahr 2026 (SolarTech)" },
-            { value: "exam_23", text: "Prüfung 23: BaWü IBBW (DarSys GmbH)" },
             { value: "exam_22", text: "Prüfung 22: BaWü Sommer 2026 (SoftTech)" },
+            { value: "exam_23", text: "Prüfung 23: BaWü IBBW (DarSys GmbH)" },
             { value: "exam_1", text: "Prüfung 1: Smart-Home & Web" },
             { value: "exam_2", text: "Prüfung 2: Logistik & 4K-Kameras" },
             { value: "exam_3", text: "Prüfung 3: Apotheke & Belege" },
@@ -3923,12 +3966,12 @@ function updateExamSelectorOptions() {
         if (sidebarSelect) {
             const currentVal = sidebarSelect.value;
             sidebarSelect.innerHTML = ap1Options.map(o => `<option value="${o.value}">${o.text}</option>`).join("");
-            sidebarSelect.value = (currentVal && !currentVal.startsWith("exam_ap2")) ? currentVal : "exam_24";
+            sidebarSelect.value = (currentVal && !currentVal.startsWith("exam_ap2") && currentVal !== "exam_24") ? currentVal : "exam_22";
         }
         if (bookletSelect) {
             const currentVal = bookletSelect.value;
             bookletSelect.innerHTML = ap1BookletOptions.map(o => `<option value="${o.value}">${o.text}</option>`).join("");
-            bookletSelect.value = (currentVal && !currentVal.startsWith("exam_ap2")) ? currentVal : "exam_24";
+            bookletSelect.value = (currentVal && !currentVal.startsWith("exam_ap2") && currentVal !== "exam_24") ? currentVal : "exam_22";
         }
     }
 }
@@ -3971,8 +4014,8 @@ function switchPortalMode(mode) {
     if (mode === "ap1") {
         if (headerTitle) headerTitle.innerHTML = `<i class="fa-solid fa-graduation-cap"></i> AP1 Prüfungstrainer`;
         if (headerSubtitle) headerSubtitle.textContent = `Vorbereitung auf die Abschlussprüfung Teil 1 (Fachinformatiker • nach IHK-Standard • 20 % Gewichtung)`;
-        if (headerExamBtnText) headerExamBtnText.innerHTML = `📚 Alle 17 Prüfungen vergleichen &amp; auswählen (1.700 Pkt)`;
-        if (headerExamBtn) headerExamBtn.title = "Katalog aller 17 AP1-Prüfungen anzeigen & auswählen";
+        if (headerExamBtnText) headerExamBtnText.innerHTML = `📚 Alle 23 Prüfungen vergleichen &amp; auswählen (2.300 Pkt)`;
+        if (headerExamBtn) headerExamBtn.title = "Katalog aller 23 AP1-Prüfungen anzeigen & auswählen";
     } else {
         if (headerTitle) headerTitle.innerHTML = `<i class="fa-solid fa-graduation-cap"></i> AP2 Abschlussprüfungs-Portal (FIAE)`;
         if (headerSubtitle) headerSubtitle.textContent = `Fachinformatiker Anwendungsentwicklung • Abschlussprüfung Teil 2 (80 % Gesamtnote: PB 2 Planen eines Softwareproduktes 10%, PB 3 Entwicklung von Algorithmen 10%, PB 4 WiSo 10%, Projektarbeit 50%)`;

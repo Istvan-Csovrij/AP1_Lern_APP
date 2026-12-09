@@ -13501,7 +13501,7 @@ Welche Aussage zu den Merkmalen dieser Organisationsform ist nach IHK-Standard f
         isItArbeitsplatz: true,
         theme: "power-calc",
         topic: "💶 IHK Baden-Württemberg FA 230: Handelskalkulation – Rückwärtskalkulation vom BVP zum LEP",
-        type: "open-math",
+        type: "open-text",
         question: `Für ein Behördenprojekt der SoftTech Solutions GmbH ist der Barverkaufspreis (BVP) netto auf exakt 1.000,00 € festgelegt.
 Kalkulationsdaten:
 • Gewinnzuschlag: 5,00 % (auf Selbstkosten)

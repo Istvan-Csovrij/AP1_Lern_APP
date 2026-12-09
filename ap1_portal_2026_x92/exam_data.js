@@ -6690,21 +6690,21 @@ var EXAM_SETS = [
                         label: "2.1 Rückwärtskalkulation: BVP 1.000,00 € zum Listeneinkaufspreis",
                         points: 10,
                         type: "table",
-                        stencil: "RÜCKWÄRTSKALKULATION IM HUNDERT",
+                        stencil: "RÜCKWÄRTSKALKULATION (AUF & IM HUNDERT)",
                         text: "Die SoftTech Solutions GmbH kalkuliert ein Serversystem für einen Behördenkunden. Aus Wettbewerbsgründen ist der Barverkaufspreis (BVP) netto auf exakt 1.000,00 € festgesetzt.\nKalkulationsdaten:\n• Gewinnzuschlag: 5,00 % (bezogen auf Selbstkosten)\n• Handlungskostenzuschlag (HKZ): 20,00 % (bezogen auf Bezugspreis)\n• Bezugskosten: 25,00 € (pauschal)\n• Liefererskonto: 3,00 % (bezogen auf Zieleinkaufspreis)\n• Liefererrabatt: 10,00 % (bezogen auf Listeneinkaufspreis)\n\nFühren Sie die Rückwärtskalkulation in der folgenden Kalkulationstabelle durch und tragen Sie die fehlenden Beträge in Euro ein (auf 2 Nachkommastellen genau).",
                         tableConfig: {
                             headers: ["Kalkulationsschritt", "Rechenansatz / Prozentsatz", "Betrag in €"],
                             rows: [
                                 ["Barverkaufspreis (BVP)", "105 %", "1.000,00"],
-                                ["- Gewinn (5 % Gewinnzuschlag)", "5 % im Hundert (1.000,00 × 5 / 105)", ""],
+                                ["- Gewinn (5 % Gewinnzuschlag)", "5 % auf Hundert (BVP × 5 / 105)", ""],
                                 ["= Selbstkosten (SK)", "100 % (= 120 % von Bezugspreis)", ""],
-                                ["- Handlungskosten (20 % HKZ)", "20 % im Hundert (952,38 × 20 / 120)", ""],
+                                ["- Handlungskosten (20 % HKZ)", "20 % auf Hundert (SK × 20 / 120)", ""],
                                 ["= Bezugspreis (Einstandspreis)", "100 %", ""],
                                 ["- Bezugskosten", "pauschal abgezogen", "25,00"],
                                 ["= Bareinkaufspreis (BEP)", "97 % vom ZEP", ""],
-                                ["+ Liefererskonto (3 %)", "3 % im Hundert (768,65 / 97 × 3)", ""],
+                                ["+ Liefererskonto (3 %)", "3 % im Hundert (BEP / 97 × 3)", ""],
                                 ["= Zieleinkaufspreis (ZEP)", "100 % (= 90 % vom LEP)", ""],
-                                ["+ Liefererrabatt (10 %)", "10 % im Hundert (792,42 / 90 × 10)", ""],
+                                ["+ Liefererrabatt (10 %)", "10 % im Hundert (ZEP / 90 × 10)", ""],
                                 ["= Listeneinkaufspreis (LEP)", "100 %", ""]
                             ],
                             solutions: {
@@ -6805,7 +6805,7 @@ var EXAM_SETS = [
                         type: "table",
                         stencil: "IPV6-KONFIGURATION ADMIN-PC",
                         svgIllustration: VisualDiagrams.getFa230NetzwerkplanSvg(),
-                        text: "Konfigurieren Sie den Admin-PC 'AB.1001' im Subnetz der SoftTech Solutions GmbH gemäß Netzwerkplan in Anlage 2.\nVorgaben:\n• Subnetz-Präfix: 2001:0db8:00ea:2301::/64\n• Standard-Gateway: Router mit Link-Local-Adresse fe80::1\n• DNS-Server: Lokaler Server mit Link-Local-Adresse fe80::d\n• Host-Teil (Interface-ID) des Admin-PCs lautet: AB.1001\n\nTragen Sie die kürzeste gültige RFC-Schreibweise der IPv6-Adresse, Präfixlänge sowie Gateway und DNS in die Konfigurationstabelle ein.",
+                        text: "Konfigurieren Sie den Admin-PC 'AB.1001' im Subnetz der SoftTech Solutions GmbH gemäß Netzwerkplan in Anlage 2.\nVorgaben:\n• Subnetz-Präfix: 2001:0db8:00ea:2301::/64\n• Standard-Gateway: Router mit Link-Local-Adresse fe80::1\n• DNS-Server: Lokaler Server mit Link-Local-Adresse fe80::d\n• Host-Teil (Interface-ID) laut Kennung: AB.1001 (in IPv6 als Hex-Blöcke :ab:1001 schreiben – kein Punkt zulässig!)\n\nTragen Sie die kürzeste gültige RFC-Schreibweise der IPv6-Adresse, Präfixlänge sowie Gateway und DNS in die Konfigurationstabelle ein.",
                         tableConfig: {
                             headers: ["Netzwerk-Parameter", "IPv6-Konfiguration (Kürzeste gültige Schreibweise)"],
                             rows: [
@@ -7194,10 +7194,11 @@ Ermitteln Sie die beiden Tabellen tblUserAccount und tblLogEntry auf dem Vorgabe
     },
     {
         id: "exam_24",
-        title: "Prüfung 24: Original IHK AP1 – Solaranlagen-Planer & WLAN-Infrastruktur (Anlagen 2 bis 6)",
+        examLevel: "ap2",
+        title: "AP2-BW (W22/23): FA 234 – Planen eines Softwareproduktes (SolarTech & WLAN, Anlagen 2–6)",
         badge: "100 Punkte • 90 Min.",
-        subtitle: "Abschlussprüfung Teil 1 • IT-Berufe • Photovoltaik & IT-Infrastruktur GmbH",
-        ausgangssituation: "Sie sind Mitarbeiter im IT-Systemhaus. Ihr Kunde, die SolarTech & EcoPower GmbH, vertreibt und plant Photovoltaikanlagen für private und gewerbliche Gebäude. Für die Kundenberatung und Angebotserstellung wird eine neue modulare Softwarearchitektur konzipiert (Anlage 2). Gleichzeitig soll das Firmengebäude mit einem modernen, performanten WLAN sowie segmentierten Netzen für Verwaltung, Server, Gäste und VPN ausgestattet werden. Sie führen die Subnetzplanung nach VLSM für 7 Teilnetze durch (Anlage 3), berechnen die Einkaufskonditionen im Rahmen einer Handelskalkulation (Anlage 4) und ermitteln anhand technischer Gerätedatenblätter (Anlage 6) im Rahmen einer Nutzwertanalyse (Anlage 5) das optimale Access-Point-Modell.",
+        subtitle: "Abschlussprüfung Teil 2 (BW Winter 2022/23 • FA 234 Trainings-Adaption) • FIAE • SolarTech & EcoPower GmbH",
+        ausgangssituation: "Sie sind Mitarbeiter im IT-Systemhaus. Ihr Kunde, die SolarTech & EcoPower GmbH, vertreibt und plant Photovoltaikanlagen für private und gewerbliche Gebäude. Für die Kundenberatung und Angebotserstellung wird eine neue modulare Softwarearchitektur konzipiert (Anlage 2). Gleichzeitig soll das Firmengebäude mit einem modernen, performanten WLAN sowie segmentierten Netzen für Verwaltung, Server, Gäste und VPN ausgestattet werden. Sie führen die Subnetzplanung nach VLSM für 7 Teilnetze durch (Anlage 3), berechnen die Einkaufskonditionen im Rahmen einer Handelskalkulation (Anlage 4) und ermitteln anhand technischer Gerätedatenblätter (Anlage 6) im Rahmen einer Nutzwertanalyse (Anlage 5) das optimale Access-Point-Modell. (Hinweis: Basierend auf BW AP2 Winter 2022/23 FA 234; Stückzahl für die Kalkulation im Übungsmodus auf 10 Access Points angepasst.)",
         tasks: [
             // Aufgabe 1: IT 1 Softwarearchitektur, OOP & Klassenmodellierung (30 Punkte)
             {
@@ -7309,7 +7310,7 @@ Ergebnis: Es können maximal 30 Solarmodule auf der Dachfläche platziert werden
                         label: "2.1 VLSM-Subnetzplanung für 7 Teilnetze berechnen (Anlage 3)",
                         points: 25,
                         type: "table",
-                        stencil: "VLSM SUBNEZ-ADRESSTABELLE (ANLAGE 3)",
+                        stencil: "VLSM SUBNETZ-ADRESSTABELLE (ANLAGE 3)",
                         text: `Für die Vernetzung des neuen Firmenstandorts der SolarTech & EcoPower GmbH steht das private Klasse-C-Netzwerk 192.168.10.0/24 zur Verfügung.
 Unterteilen Sie dieses Netzwerk unter Verwendung von VLSM (Variable Length Subnet Masking) so, dass alle in Anlage 3 geforderten 7 Teilnetze mit der jeweils minimal notwendigen Host-Kapazität bedarfsgerecht versorgt werden.
 Tragen Sie Ihre Lösungen direkt in das offizielle Abgabeblatt Anlage 3 (rechtes Fenster) ein.
