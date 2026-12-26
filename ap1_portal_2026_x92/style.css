@@ -3516,4 +3516,48 @@ body.theme-slate footer {
     align-items: stretch;
 }
 
+/* =====================================================================
+ * Kontrastreicher Aktiv-Zustand für alle Themenfilter (inkl. Highlight-Buttons)
+ * ===================================================================== */
+#ap2-all-filter-btn {
+    border: 1.5px solid #7c3aed;
+    background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+    color: #5b21b6;
+    font-weight: 800;
+}
+#ap2-all-filter-btn i {
+    color: #7c3aed;
+}
+
+.theme-filters .filter-btn.active,
+.theme-filters .filter-btn.active:hover,
+.theme-filters .filter-btn.active[class*="highlight-"],
+.theme-filters .filter-btn.active[class*="highlight-"]:hover,
+#ap2-all-filter-btn.active,
+#ap2-all-filter-btn.active:hover {
+    background: var(--primary-color) !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    border-color: var(--primary-dark) !important;
+    box-shadow: 0 2px 6px rgba(30, 58, 138, 0.28) !important;
+}
+
+body.portal-mode-ap2 .theme-filters .filter-btn.active,
+body.portal-mode-ap2 .theme-filters .filter-btn.active:hover,
+body.portal-mode-ap2 .theme-filters .filter-btn.active[class*="highlight-"],
+body.portal-mode-ap2 .theme-filters .filter-btn.active[class*="highlight-"]:hover,
+body.portal-mode-ap2 #ap2-all-filter-btn.active,
+body.portal-mode-ap2 #ap2-all-filter-btn.active:hover {
+    background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%) !important;
+    color: #ffffff !important;
+    border-color: #3730a3 !important;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35) !important;
+}
+
+.theme-filters .filter-btn.active i,
+.theme-filters .filter-btn.active span,
+#ap2-all-filter-btn.active i {
+    color: #ffffff !important;
+}
+
 

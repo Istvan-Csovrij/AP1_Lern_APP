@@ -1,6 +1,6 @@
 /**
  * ÜBERSICHTLICHER AP2-LERNPLAN NACH THEMEN (FIAE – Baden-Württemberg / IHK Stuttgart)
- * Start: Sa 12.12.2026 | Ziel: Schriftliche AP2 ab Mai 2027 | Sprache: Python
+ * Start: Sa 26.12.2026 (Neustart nach Krankheit) | Ziel: Schriftliche AP2 ab Mai 2027 | Sprache: Python
  * Klare 1-spaltige Themen-Liste + 12 echte BaWü-AP2-Übungsaufgaben für die 7 Themenbereiche
  */
 
@@ -10,7 +10,7 @@ const AP2_SIMPLE_PLAN_STEPS = [
     {
         id: "step_1",
         badge: "Thema 1",
-        dates: "Sa 12.12. – 20.12. (Start-WE + KW 51)",
+        dates: "Sa 26.12. – 10.01. (Start-WE + KW 53 sanft + KW 01)",
         title: "1. Algorithmen, Code (Python) & Trace",
         keywords: "Struktogramme (DIN 66261), Whitebox-Schreibtischtest, Schleifen, 2D-Arrays, Python CSV-Parsing",
         theme: "ap2-algo",
@@ -21,7 +21,7 @@ const AP2_SIMPLE_PLAN_STEPS = [
     {
         id: "step_2",
         badge: "Thema 2",
-        dates: "21.12. – 17.01. (KW 52–53 leicht • KW 01–02)",
+        dates: "11.01. – 24.01. (KW 02–03)",
         title: "2. Datenbanken, ERM & SQL",
         keywords: "Anomalien, 1.–3. Normalform, ERM → Relationenmodell (PK/FK), DDL, INSERT/UPDATE, JOIN & GROUP BY/HAVING",
         theme: "ap2-db-sql",
@@ -32,7 +32,7 @@ const AP2_SIMPLE_PLAN_STEPS = [
     {
         id: "step_3",
         badge: "Thema 3",
-        dates: "18.01. – 31.01. (KW 03–04)",
+        dates: "25.01. – 07.02. (KW 04–05)",
         title: "3. UML, OOP & Design Patterns",
         keywords: "Klassendiagramme, Komposition/Aggregation, Vererbung & Polymorphie in Python, Observer, Singleton, SOLID",
         theme: "ap2-uml-oop",
@@ -43,7 +43,7 @@ const AP2_SIMPLE_PLAN_STEPS = [
     {
         id: "step_4",
         badge: "Thema 4",
-        dates: "01.02. – 14.02. (KW 05–06)",
+        dates: "08.02. – 21.02. (KW 06–07)",
         title: "4. Web (HTML/CSS), REST & Testing",
         keywords: "HTML5-Formulare, CSS Positionierung & @media, fetch()/setInterval, XML/JSON, REST-Statuscodes, Black-/Whitebox-Tests",
         theme: "ap2-web-api-test",
@@ -54,7 +54,7 @@ const AP2_SIMPLE_PLAN_STEPS = [
     {
         id: "step_buffer1",
         badge: "Puffer 1",
-        dates: "15.02. – 21.02. (KW 07)",
+        dates: "22.02. – 28.02. (KW 08)",
         title: "🟡 Pufferwoche 1 – Lücken schließen & Projektantrag",
         keywords: "Rückstände aus Thema 1–4 entspannt aufholen, erste Kurz-Wiederholung + K11.1 Projektantrag vorschreiben",
         theme: null,
@@ -65,7 +65,7 @@ const AP2_SIMPLE_PLAN_STEPS = [
     {
         id: "step_5",
         badge: "Thema 5",
-        dates: "22.02. – 14.03. (KW 08–10)",
+        dates: "01.03. – 21.03. (KW 09–11)",
         title: "5. Netzwerk: VLSM, IPv6 & Security",
         keywords: "IPv4-VLSM absteigend berechnen, IPv6-Typen/Kurzform, DHCP (DORA), VLAN, DMZ, VPN, WPA2/3, 3-2-1-Backup, IoT",
         theme: "ap2-net-sec",
@@ -76,7 +76,7 @@ const AP2_SIMPLE_PLAN_STEPS = [
     {
         id: "step_6",
         badge: "Thema 6",
-        dates: "15.03. – 28.03. (KW 11–12)",
+        dates: "22.03. – 28.03. (KW 12)",
         title: "6. BWL, Kalkulation, BAB & PM",
         keywords: "Angebotsvergleich, Nutzwertanalyse (NWA), Deckungsbeitrag & Break-Even, BAB-Zuschlagssätze & Selbstkosten, Netzplan",
         theme: "ap2-bwl-pm",
@@ -407,7 +407,7 @@ function renderAp2PersonalPlan() {
                         🗺️ AP2 Lernplan nach Themen (FIAE • BaWü)
                     </h3>
                     <div style="font-size: 0.85rem; color: #3730a3;">
-                        Start: <strong>Sa 12.12.2026</strong> • Ziel: <strong>AP2 ab Mai 2027</strong> • Sprache: <strong>Python</strong> • inkl. <strong>4 Wochen Puffer &amp; Wiederholung</strong>
+                        Start: <strong>Sa 26.12.2026 (ab heute)</strong> • Ziel: <strong>AP2 ab Mai 2027</strong> • Sprache: <strong>Python</strong> • inkl. <strong>4 Wochen Puffer &amp; Wiederholung</strong>
                     </div>
                 </div>
                 <div style="min-width: 210px;">
