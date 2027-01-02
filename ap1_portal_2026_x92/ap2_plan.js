@@ -1,6 +1,6 @@
 /**
  * ÜBERSICHTLICHER AP2-LERNPLAN NACH THEMEN (FIAE – Baden-Württemberg / IHK Stuttgart)
- * Start: Sa 26.12.2026 (Neustart nach Krankheit) | Ziel: Schriftliche AP2 ab Mai 2027 | Sprache: Python
+ * Start: Sa 02.01.2027 | Ziel: Schriftliche AP2 ab Mai 2027 | Sprache: Python
  * Klare 1-spaltige Themen-Liste + 12 echte BaWü-AP2-Übungsaufgaben für die 7 Themenbereiche
  */
 
@@ -10,7 +10,7 @@ const AP2_SIMPLE_PLAN_STEPS = [
     {
         id: "step_1",
         badge: "Thema 1",
-        dates: "Sa 26.12. – 10.01. (Start-WE + KW 53 sanft + KW 01)",
+        dates: "Sa 02.01. – 10.01. (Start-WE + KW 01)",
         title: "1. Algorithmen, Code (Python) & Trace",
         keywords: "Struktogramme (DIN 66261), Whitebox-Schreibtischtest, Schleifen, 2D-Arrays, Python CSV-Parsing",
         theme: "ap2-algo",
@@ -407,7 +407,7 @@ function renderAp2PersonalPlan() {
                         🗺️ AP2 Lernplan nach Themen (FIAE • BaWü)
                     </h3>
                     <div style="font-size: 0.85rem; color: #3730a3;">
-                        Start: <strong>Sa 26.12.2026 (ab heute)</strong> • Ziel: <strong>AP2 ab Mai 2027</strong> • Sprache: <strong>Python</strong> • inkl. <strong>4 Wochen Puffer &amp; Wiederholung</strong>
+                        Start: <strong>Sa 02.01.2027 (ab heute)</strong> • Ziel: <strong>AP2 ab Mai 2027</strong> • Sprache: <strong>Python</strong> • inkl. <strong>4 Wochen Puffer &amp; Wiederholung</strong>
                     </div>
                 </div>
                 <div style="min-width: 210px;">
